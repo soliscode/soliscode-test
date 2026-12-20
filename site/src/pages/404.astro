@@ -1,0 +1,26 @@
+---
+// Copyright 2025 Evan Bergstrom
+// SPDX-License-Identifier: Apache-2.0
+import BaseLayout from '@soliscode/webkit/layouts/BaseLayout.astro';
+import Hero from '@soliscode/webkit/components/Hero.astro';
+import Button from '@soliscode/webkit/components/Button.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { url } from '../data/links';
+---
+<BaseLayout title="Page not found · SolisCode Test">
+  <SiteHeader />
+  <main id="main">
+    <Hero
+      eyebrow="404"
+      title="We couldn't find that SolisCode Test page."
+      lead="It may have moved, or the address may have a typo. The user guide lists every page."
+    >
+      <Fragment slot="actions">
+        <Button size="lg" arrow href={url()}>Go to the SolisCode Test overview</Button>
+        <Button size="lg" variant="secondary" href={url('guide/')}>Open the user guide</Button>
+      </Fragment>
+    </Hero>
+  </main>
+  <SiteFooter />
+</BaseLayout>

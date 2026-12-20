@@ -1,0 +1,22 @@
+---
+// Copyright 2025 Evan Bergstrom
+// SPDX-License-Identifier: Apache-2.0
+import Header from '@soliscode/webkit/components/Header.astro';
+import { GITHUB, HOMEPAGE, JAVADOC, url } from '../data/links';
+
+interface Props {
+  /** Which nav link is the current page. */
+  current?: 'overview' | 'guide';
+}
+
+const { current } = Astro.props;
+
+const links = [
+  { label: 'Overview', href: url(), active: current === 'overview' },
+  { label: 'Guide', href: url('guide/'), active: current === 'guide' },
+  { label: 'API reference', href: JAVADOC },
+  { label: 'GitHub', href: GITHUB },
+  { label: 'SolisCode', href: HOMEPAGE },
+];
+---
+<Header links={links} homeHref={HOMEPAGE} />

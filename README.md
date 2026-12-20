@@ -94,7 +94,7 @@ Next: work through the [First steps tutorial](docs/user-guide/getting-started/fi
 
 | Guide | For |
 |---|---|
-| [User guide](docs/user-guide/README.md) | Installing, using and configuring SolisCode Test |
+| [User guide](docs/user-guide/README.md) | Installing, using and configuring SolisCode Test; also on the website, [soliscode.com/test/guide](https://soliscode.com/test/guide/) |
 | [API reference](https://soliscode.github.io/soliscode-test/latest/) | The Javadoc of every public class and method, for the newest release; [the packages and contracts](docs/user-guide/reference/api.md) in brief |
 | [Developer guide](docs/developer-guide/README.md) | Building from source, how the code is laid out, contributing |
 | [Releases](RELEASES.md) | What changed in each release |

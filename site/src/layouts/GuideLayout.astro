@@ -1,0 +1,181 @@
+---
+// Copyright 2025 Evan Bergstrom
+// SPDX-License-Identifier: Apache-2.0
+//
+// Shell for the user guide's pages: site header, DocsNav sidebar, the page's rendered Markdown and the footer.
+import BaseLayout from '@soliscode/webkit/layouts/BaseLayout.astro';
+import DocsNav from '@soliscode/webkit/components/DocsNav.astro';
+import CodeBlock from '@soliscode/webkit/components/CodeBlock.astro';
+import TextLink from '@soliscode/webkit/components/TextLink.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Mermaid from '../components/Mermaid.astro';
+import { guideNav } from '../data/guide-nav';
+import { guideUrl } from '../lib/guide-paths.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The page's id (src/lib/guide-paths.mjs), so the sidebar marks it. */
+  id: string;
+  /** The page's Markdown file on GitHub. */
+  sourceHref: string;
+}
+
+const { title, description, id, sourceHref } = Astro.props;
+
+const sections = guideNav.map((section) => ({
+  title: section.title,
+  items: section.items.map((item) => ({ label: item.label, href: guideUrl(item.id), active: item.id === id })),
+}));
+---
+<BaseLayout title={`${title} · SolisCode Test`} description={description}>
+  <SiteHeader current="guide" />
+  <div class="sc-container guide">
+    {/* Beside the page on a wide screen; on a narrow one, folded above it, so the page's text comes first. */}
+    <aside class="guide__nav">
+      <DocsNav sections={sections} label="User guide" />
+    </aside>
+    <details class="guide__fold">
+      <summary class="guide__fold-summary">Guide contents</summary>
+      <DocsNav sections={sections} label="User guide" />
+    </details>
+    <main id="main" class="guide__main">
+      <p class="sc-eyebrow">User guide</p>
+      <article class="prose">
+        <slot />
+      </article>
+      <p class="guide__source">
+        <TextLink href={sourceHref} external>View this page's source on GitHub</TextLink>
+      </p>
+    </main>
+  </div>
+  <SiteFooter />
+  {/* Loads the kit's copy script, which binds the copy button of every code block on the page. */}
+  <div hidden><CodeBlock code="" copyable /></div>
+  <Mermaid />
+</BaseLayout>
+
+<style>
+  .guide {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--space-12);
+    padding-top: var(--space-12);
+    padding-bottom: var(--space-24);
+  }
+  .guide__nav { position: sticky; top: var(--space-24); align-self: start; max-height: calc(100vh - var(--space-24)); overflow-y: auto; }
+  .guide__main { max-width: var(--container-prose); min-width: 0; }
+  .guide__source { margin: var(--space-12) 0 0; padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
+  .guide__fold { display: none; }
+  @media (max-width: 900px) {
+    .guide { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); padding-top: var(--space-6); }
+    .guide__nav { display: none; }
+    .guide__fold {
+      display: block;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+    }
+    .guide__fold-summary {
+      padding: var(--space-3) var(--space-4);
+      font-weight: 600;
+      color: var(--color-heading-strong);
+      cursor: pointer;
+    }
+    .guide__fold-summary:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; border-radius: var(--radius-md); }
+    .guide__fold[open] > :global(.sc-docsnav) { padding: 0 var(--space-4) var(--space-4); }
+  }
+
+  /* The guide's Markdown, rendered as HTML. */
+  .prose :global(h1) {
+    margin: 0 0 var(--space-8);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 48px;
+    letter-spacing: -0.01em;
+    color: var(--color-heading-strong);
+  }
+  .prose :global(h2) {
+    margin: var(--space-12) 0 var(--space-4);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 34px;
+    color: var(--color-heading-strong);
+  }
+  .prose :global(h3),
+  .prose :global(h4) {
+    margin: var(--space-8) 0 var(--space-3);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 28px;
+    color: var(--color-heading-strong);
+  }
+  .prose :global(:is(h1, h2, h3, h4)) { scroll-margin-top: var(--space-24); }
+  .prose :global(p),
+  .prose :global(li) { font-size: 17px; line-height: 28px; color: var(--color-text-primary); }
+  .prose :global(p) { margin: 0 0 var(--space-4); }
+  .prose :global(ul),
+  .prose :global(ol) { margin: 0 0 var(--space-4); padding-left: var(--space-6); }
+  .prose :global(li + li) { margin-top: var(--space-2); }
+  .prose :global(li > ul),
+  .prose :global(li > ol) { margin: var(--space-2) 0 0; }
+  .prose :global(a) { color: var(--color-link); text-underline-offset: 3px; }
+  .prose :global(a:focus-visible) { outline: 2px solid var(--color-link); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .prose :global(strong) { font-weight: 600; color: var(--color-heading-strong); }
+  .prose :global(:not(pre) > code) {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--color-highlight);
+    overflow-wrap: anywhere;
+  }
+  .prose :global(blockquote) {
+    margin: var(--space-6) 0;
+    padding: var(--space-3) var(--space-4);
+    border-left: 4px solid var(--color-border-strong);
+    background: var(--color-surface);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+  .prose :global(blockquote > :last-child) { margin-bottom: 0; }
+  .prose :global(hr) { margin: var(--space-8) 0; border: 0; border-top: 1px solid var(--color-border); }
+  .prose :global(.sc-code) { margin: var(--space-6) 0; }
+  .prose :global(.table-wrap) { overflow-x: auto; margin: var(--space-6) 0; }
+  .prose :global(table) { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px; line-height: 22px; }
+  .prose :global(th),
+  .prose :global(td) {
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+    color: var(--color-text-primary);
+  }
+  .prose :global(th) { font-weight: 600; color: var(--color-heading-strong); }
+  .prose :global(td code) { overflow-wrap: normal; }
+  .prose :global(.guide-mermaid) {
+    margin: var(--space-6) 0;
+    padding: var(--space-4);
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    text-align: center;
+  }
+  .prose :global(.guide-mermaid__source) {
+    margin: 0;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--color-text-secondary);
+    white-space: pre-wrap;
+  }
+  .prose :global(.guide-mermaid svg) { max-width: 100%; height: auto; }
+  @media (max-width: 900px) {
+    .prose :global(h1) { font-size: 32px; line-height: 40px; }
+  }
+</style>

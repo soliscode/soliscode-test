@@ -86,6 +86,7 @@ A failed publish does not undo the release: the tag and the deployed artifacts s
 
 - [ ] Check that `## Unreleased` in `RELEASES.md` is empty again, and the new entry is right.
 - [ ] Check that `https://repo1.maven.org/maven2/com/soliscode/soliscode-test/1.0.N/` lists the release, once Central has it.
+- [ ] Once Central lists it, deploy the website, whose landing page names the newest release in `RELEASES.md`: in `site/`, `npm ci && npm run deploy`, then open <https://soliscode.com/test/> and check the version it shows. Not before Central has it, or the site advertises a version Maven cannot download. [`site/README.md`](../../../site/README.md), "When to deploy", has the detail.
 - [ ] Tell the libraries that test with SolisCode Test, soliscode-common and soliscode-quant, that the release is out.
 
 ## No release branches, and no rollback

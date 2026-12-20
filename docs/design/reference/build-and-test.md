@@ -116,7 +116,7 @@ Built (#9). The parent's `coverage` profile runs JaCoCo's `report` (`target/site
 
 ## Releases
 
-The version scheme and the release history are in [RELEASES.md](../../../RELEASES.md); the design of the scheme, the deploy and the move to GitHub is [maven-central.md](maven-central.md) (#83). Semantic versioning from 1.0.0: the version is `${revision}`, `MAJOR.MINOR-SNAPSHOT` on `main` (`1.0-SNAPSHOT`); a release is `MAJOR.MINOR.N`, tagged `vMAJOR.MINOR.N` and pushed, installed in the local Maven repository, deployed to Maven Central by hand (`deploy.sh`, below), and the parent's flatten plugin writes the POM with the version resolved and its `<parent>` kept. The old `org.soliscode` tags were renamed `old-v1.0.0`–`old-v1.0.14` (#83); the `v0.1.*` releases (the first, `0.1.1`, #3's) were local only, and are never deployed.
+The version scheme and the release history are in [RELEASES.md](../../../RELEASES.md); the design of the scheme, the deploy and the move to GitHub is [maven-central.md](maven-central.md) (#83). Semantic versioning from 1.0.0: the version is `${revision}`, `MAJOR.MINOR-SNAPSHOT` on `main` (`1.0-SNAPSHOT`); a release is `MAJOR.MINOR.N`, tagged `vMAJOR.MINOR.N` and pushed, installed in the local Maven repository, deployed to Maven Central by hand (`deploy.sh`, below), and the parent's flatten plugin writes the POM with the version resolved and its `<parent>` kept. Once a release is on Maven Central, the website is deployed again, so that its landing page names it (#84, "The website"). The old `org.soliscode` tags were renamed `old-v1.0.0`–`old-v1.0.14` (#83); the `v0.1.*` releases (the first, `0.1.1`, #3's) were local only, and are never deployed.
 
 ### The record of a green build
 
@@ -170,7 +170,15 @@ Built (#77, #82, #83), from soliscode-parent 1.1.0's template set (the revision 
 - **One publisher at a time** (the parent's stated limit).
 
 
+## The website (`site/`)
+
+Built (#84): the project's website, <https://soliscode.com/test>, a landing page and the user guide, in `site/`, a standalone Astro project with its own `package.json` and committed `package-lock.json` (Astro 7.5.2, on Node 22.23.4 or later), built with the SolisCode web kit and deployed by hand to a Cloudflare Worker, `soliscode-test-site`, whose routes are `soliscode.com/test` and `soliscode.com/test/*`. It copies the Sunbeam site's setup (`soliscode/sunbeam`, `site/`). [`site/README.md`](../../../site/README.md) has its commands, where its text comes from and how deploying works.
+- **Outside the Maven build.** Nothing in the build reads `site/`: Checkstyle's source directories are the parent's `src/main/java` and `src/test/java`, the licence gate reads Maven dependencies, not files, and the git hooks build only for `pom.xml`, `.mvn`, `.errorprone` and `src/`. So it needs no exclusion, which the gate guard would refuse anyway. Its dependencies, its build output and Astro's and Wrangler's state (`site/node_modules`, `site/dist`, `site/.astro`, `site/.wrangler`) are in `.gitignore`, so the scripts' clean-tree checks do not see them.
+- **Commands run in `site/`**, not the root: `npm ci`, `npm run build` (into `site/dist/test/`), `npx wrangler deploy --dry-run`, `npm run preview`, and `npm run deploy` (`astro build && wrangler deploy`).
+- **One source.** The user guide is read in place from `docs/user-guide/` at build time, and most of the landing page from `README.md` and `RELEASES.md`. The build fails on a relative link in the guide to a file that does not exist, on a guide page missing from the site's sidebar, and on a README whose Maven dependency names another version than the newest release in `RELEASES.md`.
+- **Deployed by hand**, like the Javadoc: after a release, once it is on Maven Central, and after a change to the guide or the README that users should see. No gate runs on the site; the `gates` skill builds it when a branch changes `site/**`.
+
 ## What the build does not have
 
-- No CI pipeline that builds or runs a gate: the gates run locally. The old `.gitlab-ci.yml` included a file soliscode-parent does not have, so its pipelines failed before any job ran from `69f5333` on (#3); #11 removed it. The only workflow is the Pages one (#77, #83, "The published Javadoc"), which builds nothing. A deploy to Maven Central runs on the maintainer's machine (#83, "Releases").
+- No CI pipeline that builds or runs a gate: the gates run locally. The old `.gitlab-ci.yml` included a file soliscode-parent does not have, so its pipelines failed before any job ran from `69f5333` on (#3); #11 removed it. The only workflow is the Pages one (#77, #83, "The published Javadoc"), which builds nothing. A deploy to Maven Central runs on the maintainer's machine (#83, "Releases"), and so does a deploy of the website (#84, "The website").
 - No benchmarks.

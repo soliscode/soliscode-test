@@ -33,6 +33,8 @@ As a task merges, it adds what a user of the library will see differently under 
 
 ## Unreleased
 
+- **A website, https://soliscode.com/test (T-0084).** A landing page, from the README, and the user guide, at https://soliscode.com/test/guide/, rendered from `docs/user-guide/` as it is on `main`. The API reference stays the Javadoc at https://soliscode.github.io/soliscode-test/latest/. The website is deployed by hand, after each release once it is on Maven Central.
+
 ## 1.0.0 — 2026-12-20
 
 Commit `503ffa4`. Full verify: Tests run: 11784, Failures: 0, Errors: 0.

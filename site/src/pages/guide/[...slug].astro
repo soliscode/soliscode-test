@@ -1,0 +1,48 @@
+---
+// Copyright 2025 Evan Bergstrom
+// SPDX-License-Identifier: Apache-2.0
+//
+// Every page of the user guide, rendered from docs/user-guide in place (src/content.config.ts).
+import { getCollection, render } from 'astro:content';
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { guideNav } from '../../data/guide-nav';
+import { GITHUB_MAIN } from '../../lib/guide-paths.mjs';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('guide');
+  const listed = new Set(guideNav.flatMap((section) => section.items.map((item) => item.id)));
+  const ids = new Set(pages.map((page) => page.id));
+  const unlisted = [...ids].filter((id) => !listed.has(id));
+  const missing = [...listed].filter((id) => !ids.has(id));
+  if (unlisted.length > 0 || missing.length > 0) {
+    throw new Error(
+      'src/data/guide-nav.ts and docs/user-guide disagree: ' +
+        (unlisted.length > 0 ? `pages not in the sidebar: ${unlisted.join(', ')}. ` : '') +
+        (missing.length > 0 ? `sidebar entries with no page: ${missing.join(', ')}.` : ''),
+    );
+  }
+  return pages.map((page) => ({ params: { slug: page.id === 'index' ? undefined : page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { Content, headings } = await render(page);
+
+const title = headings.find((heading) => heading.depth === 1)?.text;
+if (!title) throw new Error(`docs/user-guide: ${page.id} has no # heading`);
+
+// The first paragraph of prose, as plain text, is the page's description.
+const firstParagraph = (page.body ?? '')
+  .split(/\n\s*\n/)
+  .map((block) => block.trim())
+  .find((block) => block !== '' && !/^(#|>|<!--|```|\||-|\d\.)/.test(block));
+const description = (firstParagraph ?? title)
+  .replace(/`([^`]+)`/g, '$1')
+  .replace(/\*\*(.+?)\*\*/g, '$1')
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+  .replace(/\s+/g, ' ');
+
+const sourceHref = `${GITHUB_MAIN('blob')}/docs/user-guide/${page.filePath?.replace(/^\.\.\/docs\/user-guide\//, '')}`;
+---
+<GuideLayout title={title} description={description} id={page.id} sourceHref={sourceHref}>
+  <Content />
+</GuideLayout>
