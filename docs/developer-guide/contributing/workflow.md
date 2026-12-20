@@ -1,6 +1,6 @@
 # Contribution workflow
 
-Every change is a **task**: a GitLab issue, worked on a branch of its own, and landed on `main` as one squash commit.
+Every change is a **task**: a GitHub issue, worked on a branch of its own, and landed on `main` as one squash commit.
 
 ```mermaid
 flowchart TD
@@ -16,7 +16,7 @@ flowchart TD
 
 ## 1. Start with an issue
 
-Every change starts as an issue in [soliscode/soliscode-test](https://gitlab.com/soliscode/soliscode-test/-/issues). Issue #N is task `T-NNNN`, padded to four digits. Its state is a label:
+Every change starts as an issue in [soliscode/soliscode-test](https://github.com/soliscode/soliscode-test/issues). Issue #N is task `T-NNNN`, padded to four digits. Its state is a label:
 
 | Label | Means |
 |---|---|
@@ -26,7 +26,7 @@ Every change starts as an issue in [soliscode/soliscode-test](https://gitlab.com
 
 A closed issue is done. The issue holds what the task must do, as a list of acceptance boxes, and the discussion of its decisions. Before you write code for an issue you did not file, say on it that you will, and agree the approach there.
 
-Some decisions are the maintainer's, and are asked on the issue before the work goes on: a new compile-scope dependency, a change to public API that breaks callers, a suppression of a kind [java-conventions.md](../../design/reference/java-conventions.md#suppressions) does not list, a gate rule that does not fit the code, and which JDK interfaces get a contract.
+Some decisions are the maintainer's, and are asked on the issue before the work goes on: a new compile-scope dependency, a change to public API that breaks callers (which from 1.0.0 also moves the version to the next major, [RELEASES.md](../../../RELEASES.md)), a deploy to Maven Central and its Publish, a suppression of a kind [java-conventions.md](../../design/reference/java-conventions.md#suppressions) does not list, a gate rule that does not fit the code, and which JDK interfaces get a contract.
 
 ## 2. Branch
 
@@ -71,7 +71,7 @@ The maintainer merges with the `soliscode:commit-and-merge` skill: one squash co
 
 ## From outside the project
 
-The project is public: anyone signed in to GitLab can fork it and open a merge request. Fork the project, work on a branch of your fork as above, and open a [merge request](https://gitlab.com/soliscode/soliscode-test/-/merge_requests). Fill in its template (from `.gitlab/merge_request_templates/`), name the issue, and sign the [CLA](commit-conventions.md#the-cla). Until a lawyer has reviewed the CLA, no contribution from anyone but the copyright holder is merged, as [CLA.md](../../../CLA.md) says. The maintainer fetches it as a task branch, reviews it and merges it as above, then closes the merge request with a note naming the squash commit.
+The project is public: anyone signed in to GitHub can fork it and open a pull request. Fork the project, work on a branch of your fork as above, and open a [pull request](https://github.com/soliscode/soliscode-test/pulls). Fill in its template (from `.github/pull_request_template.md`), name the issue, and sign the [CLA](commit-conventions.md#the-cla). Until a lawyer has reviewed the CLA, no contribution from anyone but the copyright holder is merged, as [CLA.md](../../../CLA.md) says. The maintainer fetches it as a task branch, reviews it and merges it as above, then closes the pull request with a comment naming the squash commit.
 
 ## See also
 

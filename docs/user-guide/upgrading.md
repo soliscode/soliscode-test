@@ -4,10 +4,18 @@ For the full list of changes in each release, see [RELEASES.md](../../RELEASES.m
 
 ## Moving to a new release
 
-1. Install the new release, and the SolisCode parent it builds on, as [Installation](getting-started/installation.md) says.
-2. Change the `<version>` of `com.soliscode:soliscode-test` in your POM.
+1. Change the `<version>` of `com.soliscode:soliscode-test` in your POM. Maven downloads the new release from Maven Central ([Installation](getting-started/installation.md)).
+2. If the section below for a release names a version of the SolisCode parent, or of `soliscode-performance-api`, that it needs, move yours to it.
 3. Read the section below for each release between yours and the new one, and make the changes it lists.
 4. Build, and fix each use of a deprecated class or member that the compiler reports.
+
+## Upgrading to 1.0.0 from 0.1.8
+
+**Summary:** 1.0.0 is the first release on Maven Central. The coordinates are unchanged, `com.soliscode:soliscode-test`, and so is the public API: only where the library comes from, and the SolisCode parent it needs, change.
+
+- **From Maven Central.** Set the `<version>` to `1.0.0`. Drop whatever installed 0.1.8 into your local Maven repository, such as a build from its commit: Maven downloads 1.0.0. Releases 0.1.1 to 0.1.8 were never deployed, so a 0.1.N version still resolves only where you installed it.
+- **The SolisCode parent 1.1.0 or later.** 1.0.0 depends on `com.soliscode:soliscode-performance-api` at 1.1.0 or later. If your project builds on the SolisCode parent, move its `<parent>` to `com.soliscode:soliscode-parent` 1.1.0 or a later 1.1 release, which Maven also downloads from Central: an older parent manages `soliscode-performance-api` down to an older version. If your project manages `soliscode-performance-api` itself, manage it at 1.1.0 or later.
+- **Versioning.** From 1.0.0, versions follow semantic versioning ([Version support](#version-support)).
 
 ## Upgrading to 0.1.8 from 0.1.7
 
@@ -161,7 +169,7 @@ None: the renamed types and methods were removed, not deprecated.
 
 ## Version support
 
-Before 1.0.0, versions are `0.1.N`, and any release may change the public API. Only the newest release gets fixes: a fault is fixed in the next release, not in an older one.
+From 1.0.0, versions follow [semantic versioning](https://semver.org/), `MAJOR.MINOR.PATCH`: a release that breaks the public API moves to the next major version (2.0.0), one that adds to it without breaking it to the next minor version (1.1.0), and one with fixes alone to the next patch (1.0.1). Before 1.0.0, versions were `0.1.N`, and any release could change the public API. Only the newest release gets fixes: a fault is fixed in the next release, not in an older one.
 
 ## See also
 

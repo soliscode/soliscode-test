@@ -23,9 +23,9 @@ set -euo pipefail
 die() { echo "verify.sh: $*" >&2; exit 1; }
 
 [[ $# -eq 0 ]] || die "takes no arguments: the record must stand for the full verify"
-[[ -z "${MAVEN_ARGS:-}" ]] || die "MAVEN_ARGS is set ('$MAVEN_ARGS'); Maven would add it to the build. Unset it."
+[[ -z "${MAVEN_ARGS:-}" ]] || die "MAVEN_ARGS is set (its value is not shown); Maven would add it to the build. Unset it."
 for var in MAVEN_OPTS JAVA_TOOL_OPTIONS _JAVA_OPTIONS JDK_JAVA_OPTIONS; do
-    [[ "${!var:-}" != *-D* ]] || die "$var sets a property ('${!var}'), which the JVM passes to Maven and could change the build. Unset it."
+    [[ "${!var:-}" != *-D* ]] || die "$var sets a property (its value is not shown), which the JVM passes to Maven and could change the build. Unset it."
 done
 
 root=$(git rev-parse --show-toplevel)

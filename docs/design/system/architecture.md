@@ -4,7 +4,7 @@ The packages, what each holds, what each depends on, and how the parts fit. Read
 
 ## 1. Overview
 
-Built. One Maven module, `com.soliscode:soliscode-test`, a jar, with `com.soliscode:soliscode-parent:0.1.19` as its parent (#9, #14, #57, #64, #69, #71, #73, #79, #82). There is no `module-info.java`: the jar is on the class path, with every package open to its users.
+Built. One Maven module, `com.soliscode:soliscode-test`, a jar, with `com.soliscode:soliscode-parent:1.1.0`, from Maven Central, as its parent (#9, #14, #57, #64, #69, #71, #73, #79, #82, #83). There is no `module-info.java`: the jar is on the class path, with every package open to its users.
 
 Its main code is test code. A user's test class implements a contract interface, supplies a provider of the class under test, and JUnit runs the contract's `default` `@Test` methods as the test class's own. The library starts threads only in `ContentionCoordinator` and in the contract supports' bounded calls (section 5); `ParallelCollectContract` (#47) also runs the collector under test on the common `ForkJoinPool`, through a parallel stream.
 
@@ -142,7 +142,7 @@ Built (#13). Type parameters that stand for elements, keys, values and results a
 
 ## 7. Build
 
-Built (#9, #10, #14). The parent holds the build: every version, Java 25, the enforcer, the licence gate, Checkstyle, Javadoc, ErrorProne and NullAway, the coverage check, and the `${revision}` version. This project adds `.mvn/jvm.config`, the `.errorprone` file that switches ErrorProne on, `jacoco.minimum.coverage` at 0.70, and the test-tag selection (`excludedGroups`, the `all-tests` profile). Every gate passes (#10). [build-and-test.md](../reference/build-and-test.md) says what runs and how; releases are local to `~/.m2` ([RELEASES.md](../../../RELEASES.md)).
+Built (#9, #10, #14). The parent holds the build: every version, Java 25, the enforcer, the licence gate, Checkstyle, Javadoc, ErrorProne and NullAway, the coverage check, and the `${revision}` version. This project adds `.mvn/jvm.config`, the `.errorprone` file that switches ErrorProne on, `jacoco.minimum.coverage` at 0.70, and the test-tag selection (`excludedGroups`, the `all-tests` profile). Every gate passes (#10). [build-and-test.md](../reference/build-and-test.md) says what runs and how; from 1.0.0 each release is deployed to Maven Central by hand ([RELEASES.md](../../../RELEASES.md), [maven-central.md](../reference/maven-central.md)).
 
 ## 8. Performance testing
 

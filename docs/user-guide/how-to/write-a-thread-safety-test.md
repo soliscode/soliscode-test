@@ -4,7 +4,7 @@
 
 ## Before you start
 
-- SolisCode Test 0.1.6 or later
+- SolisCode Test 1.0.0 or later, from Maven Central (the feature came in 0.1.6, before the library was on Central)
 - A class that says it is thread-safe. For a collection or map, see step 4: a thread-safety contract may already do this for you
 
 ## Steps

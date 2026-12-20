@@ -2,27 +2,28 @@
 
 ## The version scheme
 
-- `main` is `0.1-SNAPSHOT`.
-- A release is `0.1.N`: one past the highest `v0.1.*` tag, starting at `0.1.1`. It is tagged `v0.1.N`.
-- A release is installed into the local Maven repository (`~/.m2`) as `com.soliscode:soliscode-test:0.1.N`.
-- Releases are local. The Maven artifacts are deployed to no remote repository, and tags are pushed only when the user asks. A release pushes `main`, and its Javadoc is published to GitLab Pages, at `https://soliscode.gitlab.io/soliscode-test/0.1.N/` (#77).
+- **Semantic versioning from 1.0.0** (the user's decision 5 on #83). A version is `MAJOR.MINOR.PATCH`: a breaking change to public API (the user's decision) moves the series to the next major, new public API to the next minor, and fixes alone stay in the series. The task that makes such a change moves the POM's `revision` (`1.1-SNAPSHOT`, `2.0-SNAPSHOT`) where the series in `revision` already has a release tag, or the change needs a larger move than `revision` has, and says so under `## Unreleased`.
+- `main` is `MAJOR.MINOR-SNAPSHOT`, the series the next release is in: `1.0-SNAPSHOT` from #83.
+- A release is `MAJOR.MINOR.N`: one past the series' highest `vMAJOR.MINOR.<digits>` tag, from `MAJOR.MINOR.0`. It is tagged `vMAJOR.MINOR.N`, and the tag is pushed to GitHub with `main`.
+- **Each release is deployed to Maven Central by hand**, as `com.soliscode:soliscode-test:<version>`: `scripts/release/deploy.sh` uploads it and stops at the Central Portal's validation, and the maintainer checks it there and clicks Publish, or Drop. A published release can never be changed or deleted. Its Javadoc is published to GitHub Pages, at `https://soliscode.github.io/soliscode-test/<version>/` (#77, #83).
 - A release is made only when the user runs `/release`, or a task's acceptance list asks for one, never on a merge (the `release` skill).
-- Until 0.1.1, public API may be broken where a task calls for it, and each break is recorded under `## Unreleased`.
 
-The old `org.soliscode:soliscode-test` releases, `1.0.0` to `1.0.14` (tags `v1.0.0`–`v1.0.14`, made by semantic-release and published to Maven Central), are not part of this scheme, and their tags stay. Their notes, from the old `CHANGELOG.md`, are at the end of this file.
+The releases `0.1.1` to `0.1.8` (tags `v0.1.*`) were installed into the local Maven repository only, never deployed; their entries are below, and their tags are on GitHub. Until 1.0.0, public API could break in any release, each break recorded under `## Unreleased`.
 
-Built (#9, #11): the POM's version is `${revision}`, `0.1-SNAPSHOT` unless a release sets it, and the flatten plugin installs the POM with the version resolved. `scripts/release/release.sh` makes and records a release; it needs a green full verify recorded by `scripts/verify.sh` for the tree it releases ([build-and-test.md](docs/design/reference/build-and-test.md), "Releases").
+The old `org.soliscode:soliscode-test` releases, `1.0.0` to `1.0.14` (made by semantic-release and published to Maven Central under `org.soliscode`), are not part of this scheme. Their tags were renamed `old-v1.0.0` to `old-v1.0.14` by #83, so that `v1.0.0` is this library's (the user's decision 1 on #83). Their notes, from the old `CHANGELOG.md`, are at the end of this file.
+
+Built (#9, #11, #83): the POM's version is `${revision}`, `1.0-SNAPSHOT` unless a release sets it, and the flatten plugin installs the POM with the version resolved. `scripts/release/release.sh` makes and records a release; it needs a green full verify recorded by `scripts/verify.sh` for the tree it releases, and agreement with `origin`'s tags ([build-and-test.md](docs/design/reference/build-and-test.md), "Releases"; [maven-central.md](docs/design/reference/maven-central.md)).
 
 ## Entry format
 
 Each release gets an entry, newest first, written by `release.sh`:
 
 ```markdown
-## 0.1.N — YYYY-MM-DD
+## <version> — YYYY-MM-DD
 
 Commit `<hash>`. Full verify: Tests run: <n>, Failures: 0, Errors: 0.
 
-Install coordinates: `com.soliscode:soliscode-test:0.1.N`.
+Maven Central coordinates: `com.soliscode:soliscode-test:<version>`.
 
 ### Changes
 - **<What a user of the library sees, in one sentence> (T-####).** <Detail: the types and methods, the old and new behaviour.>
@@ -31,6 +32,11 @@ Install coordinates: `com.soliscode:soliscode-test:0.1.N`.
 As a task merges, it adds what a user of the library will see differently under `## Unreleased`, below. That covers new or changed public API, a changed result, a removed or deprecated type, and a new dependency. At a release, the `release` skill writes the release's changes to a file, as bullets without a heading, starting from those under `## Unreleased`, and `release.sh --changes <file>` puts the release's entry, made from that file, in place of the contents of `## Unreleased`, and leaves an empty `## Unreleased` above it for the next tasks.
 
 ## Unreleased
+
+- **On Maven Central, from 1.0.0 (T-0083).** `com.soliscode:soliscode-test` is deployed to Maven Central: add it as a `test`-scope dependency, with no local install. Its POM's parent is `com.soliscode:soliscode-parent:1.1.0`, also on Central, which manages its one SolisCode dependency, `com.soliscode:soliscode-performance-api`, at `1.1.0`. A project on an older parent (0.1.N) manages that artifact down to its own, older version: parent 0.1.19's upper-bound check (`requireUpperBoundDeps`) then refuses the build, and an earlier parent builds against the older API without a word. Move to parent 1.1.N, or manage `soliscode-performance-api` at `1.1.0` or later. [Upgrading](docs/user-guide/upgrading.md) says how.
+- **Semantic versioning from 1.0.0 (T-0083).** A breaking change to public API moves the major version, new public API the minor, and fixes the patch. The 0.1.N releases could break public API in any release.
+- **The Javadoc moves to GitHub Pages (T-0083)**, at `https://soliscode.github.io/soliscode-test/`, from 1.0.0. The GitLab Pages site, with 0.1.6 to 0.1.8, is no longer published.
+- **The project moves to GitHub (T-0083)**, at `https://github.com/soliscode/soliscode-test`, where its issues keep their GitLab numbers. The POM's `<url>` and `<scm>` name it.
 
 ## 0.1.8 — 2026-12-07
 

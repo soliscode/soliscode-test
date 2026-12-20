@@ -3,25 +3,25 @@
 ## Before you start
 
 1. Check which version you use: the `<version>` of `com.soliscode:soliscode-test` in your POM, or `mvn -B dependency:tree -Dincludes=com.soliscode`.
-2. Check that the version is installed: `ls ~/.m2/repository/com/soliscode/soliscode-test/`.
-3. Search the [existing issues](https://gitlab.com/soliscode/soliscode-test/-/issues?state=all).
+2. Check that Maven resolves it, and `soliscode-performance-api` at 1.1.0 or later: the same `dependency:tree` lists both.
+3. Search the [existing issues](https://github.com/soliscode/soliscode-test/issues?q=is%3Aissue).
 
 ## Installation
 
-### Maven cannot find `com.soliscode:soliscode-test:0.1.6`
+### Maven cannot find `com.soliscode:soliscode-test:1.0.0`
 
-**Cause:** before 1.0.0, no SolisCode release is in a remote repository, so Maven finds it only in your local repository, where you install it yourself.
-**Fix:** install it as [Installation](getting-started/installation.md) says, and use the version you installed.
+**Cause:** Maven downloads SolisCode Test from Maven Central, and could not: the build ran offline (`-o`), your Maven settings send every download to a mirror that does not have Central's artifacts, or the version is before 1.0.0. Releases 0.1.1 to 0.1.8 were never deployed, and the older `org.soliscode:soliscode-test` is another library.
+**Fix:** build once with the network, through a mirror that has Central, and use 1.0.0 or later, as [Installation](getting-started/installation.md) says.
 
-### Maven cannot find `com.soliscode:soliscode-parent` or `com.soliscode:soliscode-performance-api`
+### Maven picks a `soliscode-performance-api` older than 1.1.0
 
-**Cause:** the build of SolisCode Test needs the SolisCode parent it names, installed first; the parent's install also installs `soliscode-performance-api`, which SolisCode Test depends on.
-**Fix:** install the parent at the version the release names (0.1.12 for SolisCode Test 0.1.6) as step 1 of [Installation](getting-started/installation.md#1-the-soliscode-parent) says, then build SolisCode Test again.
+**Cause:** your project manages `com.soliscode:soliscode-performance-api` at an older version, usually through a SolisCode parent before 1.1.0. A managed version wins over the one SolisCode Test asks for.
+**Fix:** move your `<parent>` to `com.soliscode:soliscode-parent` 1.1.0 or a later 1.1 release, or manage `soliscode-performance-api` at 1.1.0 or later yourself, as [Installation](getting-started/installation.md#the-soliscode-parent-or-soliscode-performance-api) says. `mvn -B dependency:tree -Dincludes=com.soliscode` shows the version Maven picked.
 
-### The build fails while you install it
+### Maven cannot find `com.soliscode:soliscode-parent`
 
-**Cause:** the install runs every test and gate. On a JDK older than 25, or Maven older than 3.9, the build stops at once.
-**Fix:** check `java -version` and `mvn -version`. For any other failure, the [parent's troubleshooting page](https://gitlab.com/soliscode/soliscode-parent/-/blob/v0.1.19/docs/guide/06-troubleshooting.md) explains each gate's message.
+**Cause:** your project builds on the SolisCode parent, which Maven downloads from Maven Central. It cannot when it is offline (`-o`), when your Maven settings send every download to a mirror that does not have Central's artifacts, or for a parent before 1.1.0, which was never deployed.
+**Fix:** build once with the network, through a mirror that has Central, with the parent at 1.1.0 or later.
 
 ### `UnsupportedClassVersionError` when your tests run
 
@@ -78,7 +78,7 @@ It shows your class passes every test of the interface's contract, and each of t
 
 ## Still stuck?
 
-[Open an issue](https://gitlab.com/soliscode/soliscode-test/-/issues/new). Include the version you use, your Java version and operating system, the code that fails, and the whole error output. For a security problem, make the issue confidential.
+[Open an issue](https://github.com/soliscode/soliscode-test/issues/new). Include the version you use, your Java version and operating system, the code that fails, and the whole error output. For a security problem, don't open an issue: report it privately ([Security response](../developer-guide/maintainers/security.md)).
 
 ## See also
 

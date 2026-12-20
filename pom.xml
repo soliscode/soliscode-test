@@ -9,25 +9,26 @@
   <parent>
     <groupId>com.soliscode</groupId>
     <artifactId>soliscode-parent</artifactId>
-    <version>0.1.19</version>
+    <version>1.1.0</version>
     <relativePath/>
   </parent>
 
   <groupId>com.soliscode</groupId>
   <artifactId>soliscode-test</artifactId>
-  <!-- 0.1-SNAPSHOT on main; scripts/release/release.sh sets 0.1.N for a release (RELEASES.md) -->
+  <!-- MAJOR.MINOR-SNAPSHOT on main, the series the next release is in; scripts/release/release.sh sets MAJOR.MINOR.N
+       for a release (RELEASES.md, docs/design/reference/maven-central.md) -->
   <version>${revision}</version>
   <packaging>jar</packaging>
 
   <name>SolisCode Test</name>
   <description>Library for writing unit tests for classes that implement standard interfaces</description>
-  <url>https://soliscode.org</url>
+  <url>https://github.com/soliscode/soliscode-test</url>
   <inceptionYear>2025</inceptionYear>
 
   <licenses>
     <license>
       <name>The Apache License, Version 2.0</name>
-      <url>https://www.apache.org/licenses/LICENSE.txt</url>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
     </license>
   </licenses>
 
@@ -49,14 +50,14 @@
 
   <!-- Source Control -->
   <scm>
-    <connection>scm:git@gitlab.com:soliscode/soliscode-test.git</connection>
-    <developerConnection>scm:git:ssh://git@gitlab.com:soliscode/soliscode-test.git</developerConnection>
+    <connection>scm:git:git@github.com:soliscode/soliscode-test.git</connection>
+    <developerConnection>scm:git:git@github.com:soliscode/soliscode-test.git</developerConnection>
     <tag>HEAD</tag>
-    <url>https://gitlab.com/soliscode/soliscode-test.git</url>
+    <url>https://github.com/soliscode/soliscode-test</url>
   </scm>
 
   <properties>
-    <revision>0.1-SNAPSHOT</revision>
+    <revision>1.0-SNAPSHOT</revision>
     <!-- The line coverage the tests must keep (build-and-test.md, "Coverage") -->
     <jacoco.minimum.coverage>0.70</jacoco.minimum.coverage>
     <!-- The JUnit tags Surefire skips by default; -Pall-tests runs every test (build-and-test.md, "Test tags") -->

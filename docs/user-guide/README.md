@@ -2,7 +2,7 @@
 
 This guide is for **Java developers who write JUnit tests** who want to test their own implementations of the JDK's interfaces (a `List`, a `Map`, a `Comparator`, an `ExecutorService`) against what the JDK documents, test that their classes are thread-safe, and measure their performance. It assumes you know Java and Maven, and JUnit's `@Test`, and that you have read the JDK's documentation of the interface your class implements.
 
-> It describes `main`. The newest release is 0.1.6; [Upgrading](upgrading.md) says what changed.
+> It describes `main`. The newest release is 1.0.0, the first on Maven Central; [Upgrading](upgrading.md) says what changed.
 
 SolisCode Test has three parts, with a fourth beside them:
 - **Test methods JUnit lacks**: assertions such as `assertThrowsAnyOf`, `assertNoDeadlocks` and the collection assertions, in `com.soliscode.test.assertions`.

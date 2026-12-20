@@ -8,30 +8,12 @@
 | Maven | 3.9 or later | |
 | JUnit | 6 | It comes with SolisCode Test: you need not declare it |
 | Operating system | macOS or Linux | |
-| Git | any recent version | To check out the release you install |
 
 ## Install
 
-Before 1.0.0, no SolisCode release is deployed to a remote repository. You build each one from its release commit and install it into your local Maven repository, `~/.m2/repository`. Do it in this order, since each build needs the one before it.
+SolisCode Test is on Maven Central, from 1.0.0 on. There is nothing to build or install yourself: add the dependency, and Maven downloads it, with what it needs, the first time a build uses it.
 
-### 1. The SolisCode parent
-
-SolisCode Test 0.1.6 builds on the SolisCode parent 0.1.12 (`main` builds on 0.1.19). Install the parent as its guide says, in [Installing a release on another machine](https://gitlab.com/soliscode/soliscode-parent/-/blob/v0.1.19/docs/guide/08-maintainers.md#installing-a-release-on-another-machine), at the version the release you install names. The parent's install also installs `com.soliscode:soliscode-performance-api`, which SolisCode Test depends on.
-
-### 2. SolisCode Test
-
-```sh
-git clone https://gitlab.com/soliscode/soliscode-test.git soliscode-test
-cd soliscode-test
-git checkout 24a68aa
-mvn -B -Drevision=0.1.6 install
-```
-
-`24a68aa` is the commit of the 0.1.6 release, which [RELEASES.md](../../../RELEASES.md) names in its entry; the release's tag, `v0.1.6`, is not on GitLab yet. The POM at a release says `0.1-SNAPSHOT`. `-Drevision=0.1.6` gives the build the release's own version, so that it installs `0.1.6`. The build runs every test and gate first, and takes about five minutes.
-
-The project is public, so anyone can clone it over HTTPS. With a GitLab key you can clone over SSH instead: `git clone git@gitlab.com:soliscode/soliscode-test.git soliscode-test`.
-
-### 3. Add it to your POM
+### Add it to your POM
 
 SolisCode Test is for your tests, so add it in the `test` scope:
 
@@ -39,12 +21,19 @@ SolisCode Test is for your tests, so add it in the `test` scope:
 <dependency>
   <groupId>com.soliscode</groupId>
   <artifactId>soliscode-test</artifactId>
-  <version>0.1.6</version>
+  <version>1.0.0</version>
   <scope>test</scope>
 </dependency>
 ```
 
 It brings JUnit 6 (`junit-jupiter`, with its engine and `junit-jupiter-params`), JSpecify, OpenTest4J, HdrHistogram and `soliscode-performance-api`, so your tests need no other dependency to run a contract. Maven's Surefire runs them as it runs any JUnit test.
+
+### The SolisCode parent, or `soliscode-performance-api`
+
+SolisCode Test depends on `com.soliscode:soliscode-performance-api` at 1.1.0 or later. Maven picks that version for you, unless your project manages the library at another:
+
+- If your project builds on the SolisCode parent, `com.soliscode:soliscode-parent`, use 1.1.0 or a later 1.1 release, from Maven Central. An older parent manages `soliscode-performance-api` down to its own version, older than SolisCode Test needs.
+- If your project manages `soliscode-performance-api` itself, in its `<dependencyManagement>`, manage it at 1.1.0 or later.
 
 A dependency does not bring its build settings. If your project is not on the SolisCode parent, which sets both, compile for Java 25, and use a Surefire that runs JUnit 6 (3.6.0 does; the version Maven picks by default depends on your Maven):
 
@@ -66,29 +55,24 @@ A dependency does not bring its build settings. If your project is not on the So
 
 ### From source
 
-To build `main` rather than a release, see [Building](../../developer-guide/getting-started/building.md) in the developer guide. `main` installs as `0.1-SNAPSHOT`.
+To build `main` rather than a release, see [Building](../../developer-guide/getting-started/building.md) in the developer guide. `main` installs into your local Maven repository as `1.0-SNAPSHOT`.
 
 ## Verify the installation
 
 ```sh
-ls ~/.m2/repository/com/soliscode/soliscode-test/0.1.6/
+mvn -B dependency:tree -Dincludes=com.soliscode
 ```
 
-It lists the installed jar and POM, beside Maven's own bookkeeping file:
+It lists SolisCode Test, at the version in your POM, and `soliscode-performance-api` under it, at 1.1.0 or later:
 
 ```text
-_remote.repositories
-soliscode-test-0.1.6.jar
-soliscode-test-0.1.6.pom
+[INFO] \- com.soliscode:soliscode-test:jar:1.0.0:test
+[INFO]    \- com.soliscode:soliscode-performance-api:jar:1.1.0:test
 ```
 
 ## Uninstall
 
-```sh
-rm -rf ~/.m2/repository/com/soliscode/soliscode-test/
-```
-
-That removes every version you installed. The clone you built it from stays where you made it; delete it too if you no longer need it.
+Remove the dependency from your POM. Maven keeps the jars it downloaded in your local Maven repository, where they do no harm.
 
 ## See also
 

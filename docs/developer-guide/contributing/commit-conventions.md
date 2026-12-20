@@ -7,7 +7,7 @@ Each task lands on `main` as **one squash commit**. A commit on a task branch is
 ```text
 T-NNNN: <summary> (squash of T-NNNN-<slug>)
 
-<optional: the CLA check's lines, for a merge request from outside>
+<optional: the CLA check's lines, for a pull request from outside>
 
 Closes #N
 
@@ -19,7 +19,7 @@ Co-Authored-By: <name> <email>
 - `Closes #N` closes the issue when the commit reaches `main`.
 - A `Co-Authored-By:` line credits each co-author, including an AI assistant that wrote part of the change. Every commit on the branch ends with it too.
 
-The `soliscode:commit-and-merge` skill, in Claude Code, makes this commit, squashes the branch into `main` and pushes it. A merge request from outside is merged the same way, not with GitLab's merge button.
+The `soliscode:commit-and-merge` skill, in Claude Code, makes this commit, squashes the branch into `main` and pushes it. A pull request from outside is merged the same way, not with GitHub's merge button.
 
 ## Example
 
@@ -41,16 +41,16 @@ Stage each file by name (`git add <path>`), not `git add -A` or `git add .`, so 
 
 ## The CLA
 
-Every outside contribution needs a signed [SolisCode Individual Contributor License Agreement](../../../CLA.md) before it is merged. You sign once, in your first merge request:
+Every outside contribution needs a signed [SolisCode Individual Contributor License Agreement](../../../CLA.md) before it is merged. You sign once, in your first pull request:
 
-1. Add your row to the table in [CLA-SIGNATURES.md](../../../CLA-SIGNATURES.md): your name, the email you commit with, your GitLab username, the CLA's version, the date, and your merge request's number.
+1. Add your row to the table in [CLA-SIGNATURES.md](../../../CLA-SIGNATURES.md): your name, the email you commit with, your GitHub username, the CLA's version, the date, and your pull request's number.
 2. Commit that change on its own, from the email in your row, with this message, word for word for the version you sign:
 
    ```text
    I have read and agree to the SolisCode Individual CLA, version <N>.
    ```
 
-3. Tick the CLA box in the merge request's description.
+3. Tick the CLA box in the pull request's description.
 
 The merge checks the signature before the squash. The copyright holder signs nothing: their commit emails are in the first table of `CLA-SIGNATURES.md`.
 

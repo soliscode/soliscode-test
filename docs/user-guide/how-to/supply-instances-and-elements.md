@@ -4,7 +4,7 @@
 
 ## Before you start
 
-- SolisCode Test 0.1.1 or later
+- SolisCode Test 1.0.0 or later, from Maven Central (the feature came in 0.1.1, before the library was on Central)
 - A test class that runs a contract, as in [How to test a collection or map](test-a-collection.md)
 
 ## Steps

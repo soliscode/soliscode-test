@@ -8,7 +8,7 @@ Documentation is part of the change, not a follow-up. A change that a user sees 
 |---|---|---|---|
 | README | `README.md` | By hand, with its example as a test class in `src/test/java/com/soliscode/test/guide/` | Someone deciding whether to use the library |
 | User guide | `docs/user-guide/` | By hand, in Markdown, with its examples as test classes in `src/test/java/com/soliscode/test/guide/` | Users |
-| **API reference** | `target/site/en/apidocs/`, built with `mvn -B site`, and each release's published at [https://soliscode.gitlab.io/soliscode-test/latest/](https://soliscode.gitlab.io/soliscode-test/latest/) | **Generated from the Javadoc comments** | Users |
+| **API reference** | `target/site/en/apidocs/`, built with `mvn -B site`, and each release's published at [https://soliscode.github.io/soliscode-test/latest/](https://soliscode.github.io/soliscode-test/latest/) | **Generated from the Javadoc comments** | Users |
 | Developer guide | `docs/developer-guide/` | By hand, in Markdown | Contributors and maintainers |
 | Design | `docs/design/` | By hand, in Markdown, with each task | Contributors and reviewers |
 | Agent instructions | `CLAUDE.md`, `AGENTS.md`, `.claude/` | By hand, with each task that changes what they say | Claude Code and Codex |
@@ -22,7 +22,7 @@ The API reference is the Javadoc, built from the comments in the source. **Never
 
 ### What the Javadoc gate checks
 
-The [Javadoc gate](https://gitlab.com/soliscode/soliscode-parent/-/blob/v0.1.19/docs/guide/03-gates/javadoc.md) runs the `javadoc` tool on the main code with every `doclint` check on, and fails the build on any warning. So every public and protected class, constructor, method and field has a comment, with an `@param` for each parameter, an `@return` and an `@throws` where they apply, valid HTML and links that resolve. Test code is not checked.
+The [Javadoc gate](https://github.com/soliscode/soliscode-parent/blob/v1.1.0/docs/guide/03-gates/javadoc.md) runs the `javadoc` tool on the main code with every `doclint` check on, and fails the build on any warning. So every public and protected class, constructor, method and field has a comment, with an `@param` for each parameter, an `@return` and an `@throws` where they apply, valid HTML and links that resolve. Test code is not checked.
 
 ### What a good comment has
 
@@ -82,8 +82,8 @@ A page's example, and the README's, is a test class in `src/test/java/com/solisc
 ## Markdown conventions
 
 - One H1 for each file, matching the page's title.
-- Relative links between pages. Link to the Javadoc for the detail of a class or method, through `https://soliscode.gitlab.io/soliscode-test/latest/`. A class newer than the latest release is not there yet: name it in code font, and say which package it is in.
-- Link to the SolisCode parent's guide at the parent's tag, `https://gitlab.com/soliscode/soliscode-parent/-/blob/v0.1.19/docs/guide/...`, rather than describing a gate again. When `<parent>` moves to a new release, move these links with it.
+- Relative links between pages. Link to the Javadoc for the detail of a class or method, through `https://soliscode.github.io/soliscode-test/latest/`. A class newer than the latest release is not there yet: name it in code font, and say which package it is in.
+- Link to the SolisCode parent's guide at the parent's tag, `https://github.com/soliscode/soliscode-parent/blob/v1.1.0/docs/guide/...`, rather than describing a gate again. When `<parent>` moves to a new release, move these links with it.
 - A language on every fenced code block. Commands use `sh`, output uses `text`.
 - Diagrams in Mermaid, in fenced `mermaid` blocks, kept small. No semicolons in a diagram: Mermaid reads one as the end of a statement.
 - Images in `docs/assets/`, with alt text that describes them.
@@ -98,7 +98,7 @@ A page's example, and the README's, is a test class in `src/test/java/com/solisc
 
 ## These pages' templates
 
-These pages were written from the SolisCode documentation templates, `doc-templates/` in [soliscode-parent](https://gitlab.com/soliscode/soliscode-parent), at the revision in `docs/.doc-templates-version`. In Claude Code, the `soliscode:docs` skill applies a newer release's templates when `<parent>` moves.
+These pages were written from the SolisCode documentation templates, `doc-templates/` in [soliscode-parent](https://github.com/soliscode/soliscode-parent), at the revision in `docs/.doc-templates-version`. In Claude Code, the `soliscode:docs` skill applies a newer release's templates when `<parent>` moves.
 
 ## See also
 

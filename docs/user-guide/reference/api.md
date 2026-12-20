@@ -2,24 +2,24 @@
 
 The complete API reference is the Javadoc, generated from the source code. The newest release's is at:
 
-### [SolisCode Test API reference](https://soliscode.gitlab.io/soliscode-test/latest/)
+### [SolisCode Test API reference](https://soliscode.github.io/soliscode-test/latest/)
 
-The Javadoc of each of the newest three releases, from 0.1.6 on, is at `https://soliscode.gitlab.io/soliscode-test/<version>/`, such as `https://soliscode.gitlab.io/soliscode-test/0.1.6/` for 0.1.6; an older release leaves the site. `https://soliscode.gitlab.io/soliscode-test/` lists the versions it keeps. The Javadoc of `main`, the next release, is not published: build it from a clone, as [Building the reference locally](#building-the-reference-locally) says.
+The Javadoc of each of the newest three releases, from 1.0.0 on, is at `https://soliscode.github.io/soliscode-test/<version>/`, such as `https://soliscode.github.io/soliscode-test/1.0.0/` for 1.0.0; an older release leaves the site. `https://soliscode.github.io/soliscode-test/` lists the versions it keeps. The Javadoc of `main`, the next release, is not published: build it from a clone, as [Building the reference locally](#building-the-reference-locally) says.
 
 ## Packages
 
 | Package | Purpose |
 |---|---|
-| [`com.soliscode.test`](https://soliscode.gitlab.io/soliscode-test/latest/com/soliscode/test/package-summary.html) | `AbstractTest`, which a test class extends to say which optional methods its class supports, and `InterfaceMethod`, `MethodStatus` and `SupportedMethods` |
-| [`com.soliscode.test.contract`](https://soliscode.gitlab.io/soliscode-test/latest/com/soliscode/test/contract/package-summary.html) and its packages | The contracts, one package for each interface (`contract.list`, `contract.map`, …), the choices a test class declares (`DoesNotPermitNulls`, `DoesNotPermitDuplicates`, `DoesNotPermitIncompatibleTypes`), and `contract.support`, the interfaces the contracts extend (`WithIntegerElement`, `WithArrayList`, `CollectionProviderSupport` and the others) |
-| [`com.soliscode.test.methods`](https://soliscode.gitlab.io/soliscode-test/latest/com/soliscode/test/methods/package-summary.html) | The constants that name each optional method, for `doesNotSupportMethod`: `CollectionMethods`, `ListMethods`, `MapMethods`, `ObjectMethods` and the others |
-| [`com.soliscode.test.provider`](https://soliscode.gitlab.io/soliscode-test/latest/com/soliscode/test/provider/package-summary.html) | The providers of instances and elements: `ObjectProvider`, `CollectionProvider`, `MapProvider` and the providers of the other interfaces, and the factories that make them (`Providers`, `CollectionProviders`, `MapProviders`, …) |
-| [`com.soliscode.test.breakable`](https://soliscode.gitlab.io/soliscode-test/latest/com/soliscode/test/breakable/package-summary.html) | The breakable implementations, their `Break` constants and their builders |
-| [`com.soliscode.test.assertions`](https://soliscode.gitlab.io/soliscode-test/latest/com/soliscode/test/assertions/package-summary.html) | The assertions JUnit lacks: `Assertions` (ordering, `assertThrowsAnyOf`, `assertThrowsDifferent`, `assertImplementsOnly`, `assertNoDeadlocks`, the string assertions), and `assertions.collection` and `assertions.actions` |
-| [`com.soliscode.test.safety`](https://soliscode.gitlab.io/soliscode-test/latest/com/soliscode/test/safety/package-summary.html) | `ContentionCoordinator`, which runs operations from many threads at once |
-| [`com.soliscode.test.performance`](https://soliscode.gitlab.io/soliscode-test/latest/com/soliscode/test/performance/package-summary.html) | The performance test library: `AllocationAssertion`, `LatencyRecorder`, `OpenLoopPacer`, `Sweep`, `ProcessTopology`, `StageTaps` and `HeapSoak` |
-| [`com.soliscode.test.annotations`](https://soliscode.gitlab.io/soliscode-test/latest/com/soliscode/test/annotations/package-summary.html) | The test tags: `@ConcurrencyTest`, `@Nondeterministic`, `@Slow`, `@VerySlow`, `@ExtremelySlow` |
-| [`com.soliscode.test.util`](https://soliscode.gitlab.io/soliscode-test/latest/com/soliscode/test/util/package-summary.html), [`com.soliscode.test.interfaces`](https://soliscode.gitlab.io/soliscode-test/latest/com/soliscode/test/interfaces/package-summary.html) | Helpers for tests: `CollectionTestUtils` (`preventNulls`), `IdentitySet`, consumers that count or collect, `UnbrokenView`, and classes that implement only one interface |
+| [`com.soliscode.test`](https://soliscode.github.io/soliscode-test/latest/com/soliscode/test/package-summary.html) | `AbstractTest`, which a test class extends to say which optional methods its class supports, and `InterfaceMethod`, `MethodStatus` and `SupportedMethods` |
+| [`com.soliscode.test.contract`](https://soliscode.github.io/soliscode-test/latest/com/soliscode/test/contract/package-summary.html) and its packages | The contracts, one package for each interface (`contract.list`, `contract.map`, …), the choices a test class declares (`DoesNotPermitNulls`, `DoesNotPermitDuplicates`, `DoesNotPermitIncompatibleTypes`), and `contract.support`, the interfaces the contracts extend (`WithIntegerElement`, `WithArrayList`, `CollectionProviderSupport` and the others) |
+| [`com.soliscode.test.methods`](https://soliscode.github.io/soliscode-test/latest/com/soliscode/test/methods/package-summary.html) | The constants that name each optional method, for `doesNotSupportMethod`: `CollectionMethods`, `ListMethods`, `MapMethods`, `ObjectMethods` and the others |
+| [`com.soliscode.test.provider`](https://soliscode.github.io/soliscode-test/latest/com/soliscode/test/provider/package-summary.html) | The providers of instances and elements: `ObjectProvider`, `CollectionProvider`, `MapProvider` and the providers of the other interfaces, and the factories that make them (`Providers`, `CollectionProviders`, `MapProviders`, …) |
+| [`com.soliscode.test.breakable`](https://soliscode.github.io/soliscode-test/latest/com/soliscode/test/breakable/package-summary.html) | The breakable implementations, their `Break` constants and their builders |
+| [`com.soliscode.test.assertions`](https://soliscode.github.io/soliscode-test/latest/com/soliscode/test/assertions/package-summary.html) | The assertions JUnit lacks: `Assertions` (ordering, `assertThrowsAnyOf`, `assertThrowsDifferent`, `assertImplementsOnly`, `assertNoDeadlocks`, the string assertions), and `assertions.collection` and `assertions.actions` |
+| [`com.soliscode.test.safety`](https://soliscode.github.io/soliscode-test/latest/com/soliscode/test/safety/package-summary.html) | `ContentionCoordinator`, which runs operations from many threads at once |
+| [`com.soliscode.test.performance`](https://soliscode.github.io/soliscode-test/latest/com/soliscode/test/performance/package-summary.html) | The performance test library: `AllocationAssertion`, `LatencyRecorder`, `OpenLoopPacer`, `Sweep`, `ProcessTopology`, `StageTaps` and `HeapSoak` |
+| [`com.soliscode.test.annotations`](https://soliscode.github.io/soliscode-test/latest/com/soliscode/test/annotations/package-summary.html) | The test tags: `@ConcurrencyTest`, `@Nondeterministic`, `@Slow`, `@VerySlow`, `@ExtremelySlow` |
+| [`com.soliscode.test.util`](https://soliscode.github.io/soliscode-test/latest/com/soliscode/test/util/package-summary.html), [`com.soliscode.test.interfaces`](https://soliscode.github.io/soliscode-test/latest/com/soliscode/test/interfaces/package-summary.html) | Helpers for tests: `CollectionTestUtils` (`preventNulls`), `IdentitySet`, consumers that count or collect, `UnbrokenView`, and classes that implement only one interface |
 
 ## Contracts
 
@@ -92,7 +92,7 @@ For the interfaces above, in `com.soliscode.test.breakable`: `BreakableIterable`
 ## Stability and versioning
 
 - Every public class and member in the Javadoc is **public API**, except in a package named `internal`; SolisCode Test has none.
-- Before 1.0.0, versions are `0.1.N`, and **any release may change the public API**. [RELEASES.md](../../../RELEASES.md) lists each change, and [Upgrading](../upgrading.md) says what you must do.
+- From 1.0.0, versions follow semantic versioning: **only a new major version breaks the public API**, a new minor version adds to it, and a patch fixes faults alone ([Upgrading](../upgrading.md#version-support)). Before 1.0.0, versions were `0.1.N`, and any release could change it. [RELEASES.md](../../../RELEASES.md) lists each change, and [Upgrading](../upgrading.md) says what you must do.
 - A deprecated class or member is marked `@Deprecated(since = "<version>", forRemoval = <true or false>)`. Its Javadoc names what to use instead. `forRemoval = true` means a later release removes it.
 
 ## Building the reference locally

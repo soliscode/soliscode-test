@@ -37,7 +37,7 @@ tmp/
 # OS
 Thumbs.db
 
-# Claude Code: personal settings and session state; GitLab is reached with glab, not an MCP server
+# Claude Code: personal settings and session state; GitHub is reached with gh, not an MCP server
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
 .claude/worktrees/

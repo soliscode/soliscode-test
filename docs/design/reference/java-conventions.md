@@ -2,7 +2,7 @@
 
 The conventions the code follows, and the rules the gates enforce. Each section says whether the rule is **Built** (a gate enforces it and the code passes), **Partly built** (a gate enforces it but the code does not pass yet, with the task that fixes it), **Designed** (decided, with the task that builds it), or a **habit** of the code with no gate.
 
-Related: [build-and-test.md](build-and-test.md) for how the gates run, [dependency-management.md](dependency-management.md) for versions. The Checkstyle rules are soliscode-parent's: [its build-and-test.md](https://gitlab.com/soliscode/soliscode-parent/-/blob/main/docs/design/reference/build-and-test.md), "Checkstyle", and `soliscode/checkstyle.xml` in soliscode-build-tools is the full list.
+Related: [build-and-test.md](build-and-test.md) for how the gates run, [dependency-management.md](dependency-management.md) for versions. The Checkstyle rules are soliscode-parent's: [its build-and-test.md](https://github.com/soliscode/soliscode-parent/blob/v1.1.0/docs/design/reference/build-and-test.md), "Checkstyle", and `soliscode/checkstyle.xml` in soliscode-build-tools is the full list.
 
 ## Language level
 

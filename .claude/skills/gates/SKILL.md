@@ -20,6 +20,7 @@ Checkstyle, Javadoc, ErrorProne, NullAway and the JaCoCo coverage check are gate
    | Markdown, `.claude/**` only | Nothing from Maven; check links, and that the commands CLAUDE.md and build-and-test.md give still exist |
    | Java in a few classes, while working | The install gate, then the tests of those classes and of what tests them (`mvn -B -Dtest='Class1Test,Class2Test' test`; a contract or a breakable is also tested by `ContractCoverageTest`) |
    | Any Java, before "commit and merge"; `pom.xml`, `.mvn/**`, `.errorprone`, `scripts/**` | The install gate, then the full verify |
+   | `scripts/release/**`, `scripts/lib/**`, `scripts/tests/**` | Also the scripts' tests, `scripts/tests/test-release.sh` and `scripts/tests/test-deploy.sh` (against stubs, seconds; #83) |
 
 3. **Commands**:
 

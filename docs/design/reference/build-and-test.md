@@ -2,14 +2,14 @@
 
 How to build and test, what each gate is here, and what the build does not have yet. All commands run from the repository root. Each part is marked **Built**, **Partly built** or **Designed**, with the task that builds it.
 
-The gates, their switches and the flags never to use are soliscode-parent's, and every child inherits them: [soliscode-parent's build-and-test.md](https://gitlab.com/soliscode/soliscode-parent/-/blob/main/docs/design/reference/build-and-test.md) defines them, and "What a child adds" there says what a child must add. This document says what this project adds and how the gates stand here. Related: [java-conventions.md](java-conventions.md), [dependency-management.md](dependency-management.md).
+The gates, their switches and the flags never to use are soliscode-parent's, and every child inherits them: [soliscode-parent's build-and-test.md](https://github.com/soliscode/soliscode-parent/blob/v1.1.0/docs/design/reference/build-and-test.md) defines them, and "What a child adds" there says what a child must add. This document says what this project adds and how the gates stand here. Related: [java-conventions.md](java-conventions.md), [dependency-management.md](dependency-management.md).
 
 ## Prerequisites
 
 - Maven 3.9 or later.
 - Built (#9): JDK 25 on the `PATH`, with no toolchains entry. No preview feature is used. The enforcer refuses an older JDK or Maven.
-- `com.soliscode:soliscode-parent:0.1.19` in `~/.m2` (#82; 0.1.17 from #79, 0.1.14 from #73, 0.1.13 from #71, 0.1.12 from #69, 0.1.9 from #64, 0.1.8 from #57). The POM names it with an empty `<relativePath/>`, so Maven never looks for it in a sibling directory; it is not on Maven Central. A release of soliscode-parent, made in its own clone, installs it, with `com.soliscode:soliscode-performance-api` at the same version, which the performance library depends on (#69).
-- Never print or change `~/.m2/settings.xml`. It holds credentials, and Maven reads it without being told to.
+- `com.soliscode:soliscode-parent:1.1.0`, from Maven Central (#83; 0.1.19 from #82, 0.1.17 from #79, 0.1.14 from #73, 0.1.13 from #71, 0.1.12 from #69, 0.1.9 from #64, 0.1.8 from #57, each then from the local Maven repository). The POM names it with an empty `<relativePath/>`, so Maven never looks for it in a sibling directory. `com.soliscode:soliscode-performance-api`, at the same version, which the performance library depends on (#69), comes from Central with it.
+- Never print or change the Maven settings file. It holds credentials (since #83, the Central Portal's token and the signing key's ID, which a deploy reads), and Maven reads it without being told to.
 
 ## Commands
 
@@ -18,22 +18,24 @@ scripts/verify.sh                                # the full verify from clean, r
 mvn -B clean verify                              # the same build, unrecorded: every gate, the default test selection
 mvn -B verify -Pall-tests                        # every test, the extremely-slow ones included
 mvn -B test -Dtest='Class#method'                # one test
-mvn -B -P soliscode-iterate verify               # while coding: Checkstyle, ErrorProne and NullAway, the unit tests (parent 0.1.19)
-mvn -B -P soliscode-merge verify                 # every gate, without the release-tagged integration tests (parent 0.1.19)
+mvn -B -P soliscode-iterate verify               # while coding: Checkstyle, ErrorProne and NullAway, the unit tests (since parent 0.1.19)
+mvn -B -P soliscode-merge verify                 # every gate, without the release-tagged integration tests (since parent 0.1.19)
 mvn -B test -Dgroups=concurrency                 # only the tests with a tag (a JUnit tag expression)
 mvn -B test -DexcludedGroups=very-slow           # skip other tags instead of the default's
-mvn -B install                                   # install 0.1-SNAPSHOT into ~/.m2
+mvn -B install                                   # install 1.0-SNAPSHOT into the local Maven repository
 mvn -B dependency:analyze                        # libraries used but not declared, or declared but not used
 scripts/install-git-hooks.sh                     # once per clone (#11)
+scripts/tests/test-release.sh                    # release.sh's choice of version, against stubs (#83)
+scripts/tests/test-deploy.sh                     # deploy.sh's refusals and bundle check, against stubs (#83)
 ```
 
-**Never run two Maven builds at once.** They share `target/` and `~/.m2`.
+**Never run two Maven builds at once.** They share `target/` and the local Maven repository.
 
 Built (#10): Checkstyle runs at `validate` and passes, with no finding. It had 2,958 under soliscode-parent 0.1.2 on 2026-11-08 (1,742 in main code, 1,216 in tests), #14. Deactivating its profiles (`-P '!checkstyle-main,!checkstyle-test'`) is on the parent's list of flags never to use, so it needs the user's approval in the current session.
 
 ## Gates
 
-Every gate is inherited from soliscode-parent 0.1.19 (#14, #57, #64, #69, #71, #73, #79, #82). This project configures none of them itself. Since 0.1.4 the parent's gate guard refuses a gate plugin's version, dependencies or deciding settings set in this POM, a property that narrows a gate, in the POM or as a `-D`, and a setting the parent fixes given twice in a gate's execution; some flags on `CLAUDE.md`'s list it lets through (`-DskipTests`, `-Dmaven.test.skip.exec` and `-Djacoco.skip` in a verify, `-Djacoco.minimum.coverage`, a gate's profile turned off, `-Dmaven.test.skip`, `-Dmaven.test.failure.ignore`, and, since parent 0.1.19, `-DskipITs` and `-P '!soliscode-integration-test'`, which are the integration tests' and not a gate's; `-Djacoco.haltOnFailure=false` changes nothing, the check sets it literally); the list holds either way. A profile turned off turns off that gate's guard with it, and a lower `jacoco.minimum.coverage` in the POM passes it. The gates' executions are `soliscode-enforcer`, `soliscode-checkstyle`, `soliscode-license`, `soliscode-license-shipped` (0.1.19), `soliscode-javadoc`, the coverage gate's `soliscode-prepare-agent`, `soliscode-coverage-report`, `soliscode-coverage-check` and `soliscode-coverage-minimum` (with Surefire's `default-test`), the architecture gate's Surefire execution `soliscode-architecture` (0.1.9), and ErrorProne's `default-compile`. An execution of this project's own under another id runs beside a gate; one under a gate's id merges into it, and the guard checks it.
+Every gate is inherited from soliscode-parent 1.1.0 (#14, #57, #64, #69, #71, #73, #79, #82, #83; 1.1.0 changed no gate here: it fixes the Javadoc gate's `outputDirectory`, which this project does not set, and adds the publishing profile's guard, which runs only in a deploy). This project configures none of them itself. Since 0.1.4 the parent's gate guard refuses a gate plugin's version, dependencies or deciding settings set in this POM, a property that narrows a gate, in the POM or as a `-D`, and a setting the parent fixes given twice in a gate's execution; some flags on `CLAUDE.md`'s list it lets through (`-DskipTests`, `-Dmaven.test.skip.exec` and `-Djacoco.skip` in a verify, `-Djacoco.minimum.coverage`, a gate's profile turned off, `-Dmaven.test.skip`, `-Dmaven.test.failure.ignore`, and, since parent 0.1.19, `-DskipITs` and `-P '!soliscode-integration-test'`, which are the integration tests' and not a gate's; `-Djacoco.haltOnFailure=false` changes nothing, the check sets it literally); the list holds either way. A profile turned off turns off that gate's guard with it, and a lower `jacoco.minimum.coverage` in the POM passes it. The gates' executions are `soliscode-enforcer`, `soliscode-checkstyle`, `soliscode-license`, `soliscode-license-shipped` (0.1.19), `soliscode-javadoc`, the coverage gate's `soliscode-prepare-agent`, `soliscode-coverage-report`, `soliscode-coverage-check` and `soliscode-coverage-minimum` (with Surefire's `default-test`), the architecture gate's Surefire execution `soliscode-architecture` (0.1.9), and ErrorProne's `default-compile`. An execution of this project's own under another id runs beside a gate; one under a gate's id merges into it, and the guard checks it.
 
 | Gate | Phase | State here |
 |------|-------|------------|
@@ -52,9 +54,9 @@ A change is done only with zero findings from every gate. The flags never to use
 
 ## What this project adds
 
-Built (#9). The seven things the parent's "What a child adds" asks for, and two of its own:
-1. The parent, `com.soliscode:soliscode-parent:0.1.19`, with `<relativePath/>`.
-2. `revision` `0.1-SNAPSHOT` in `pom.xml`; the version is `${revision}`.
+Built (#9, #83). The eight things the parent's "What a child adds" asks for, and two of its own:
+1. The parent, `com.soliscode:soliscode-parent:1.1.0`, with `<relativePath/>`.
+2. `revision` `1.0-SNAPSHOT` in `pom.xml`, the series the next release is in; the version is `${revision}`.
 3. `.mvn/jvm.config`, exactly the parent's ten `--add-exports` and `--add-opens` lines for ErrorProne.
 4. An empty `.errorprone` file at the root.
 5. `jacoco.minimum.coverage` 0.70.
@@ -62,8 +64,9 @@ Built (#9). The seven things the parent's "What a child adds" asks for, and two 
 7. `.flattened-pom.xml` in `.gitignore`.
 8. The `excludedGroups` property, `extremely-slow`, which Surefire reads as its default tag exclusion ("Test tags").
 9. The `all-tests` profile, which sets `excludedGroups` empty.
+10. Its own `<url>` and `<scm>`, GitHub's (`https://github.com/soliscode/soliscode-test`), which a child must set since parent 1.1.0, and Central requires (#83; maven-central.md, section 3).
 
-It adds no Surefire, Javadoc, JaCoCo or Checkstyle configuration, and no plugin.
+It adds no Surefire, Javadoc, JaCoCo or Checkstyle configuration, and no plugin; the publishing profile, `soliscode-publish`, is the parent's, turned on only by a deploy.
 
 ## Tests
 
@@ -113,7 +116,7 @@ Built (#9). The parent's `coverage` profile runs JaCoCo's `report` (`target/site
 
 ## Releases
 
-The version scheme and the release history are in [RELEASES.md](../../../RELEASES.md). The version is `${revision}`, `0.1-SNAPSHOT` on `main`; releases are `0.1.N`, installed in the local Maven repository only, and the parent's flatten plugin writes the installed POM with the version resolved. The old tags (`v1.0.0`–`v1.0.14`) stay; release numbering counts only `v0.1.*`. The first release, `0.1.1`, is #3's.
+The version scheme and the release history are in [RELEASES.md](../../../RELEASES.md); the design of the scheme, the deploy and the move to GitHub is [maven-central.md](maven-central.md) (#83). Semantic versioning from 1.0.0: the version is `${revision}`, `MAJOR.MINOR-SNAPSHOT` on `main` (`1.0-SNAPSHOT`); a release is `MAJOR.MINOR.N`, tagged `vMAJOR.MINOR.N` and pushed, installed in the local Maven repository, deployed to Maven Central by hand (`deploy.sh`, below), and the parent's flatten plugin writes the POM with the version resolved and its `<parent>` kept. The old `org.soliscode` tags were renamed `old-v1.0.0`–`old-v1.0.14` (#83); the `v0.1.*` releases (the first, `0.1.1`, #3's) were local only, and are never deployed.
 
 ### The record of a green build
 
@@ -130,13 +133,20 @@ Built (#10): with Checkstyle passing, the full verify runs to the end, and `veri
 
 ### `release.sh`
 
-Built (#11). `scripts/release/release.sh --changes <file> [--trailer <line>]...`. `<file>` holds the release's changes as bullets, in the entry format's style, without a heading; the script adds `### Changes`, and refuses a file with a heading line. It runs with `set -euo pipefail`:
+Built (#11, #83). `scripts/release/release.sh --changes <file> [--trailer <line>]...`. `<file>` holds the release's changes as bullets, in the entry format's style, without a heading; the script adds `### Changes`, and refuses a file with a heading line. It runs with `set -euo pipefail`:
 1. Refuses unless it runs on `main` with a clean working copy (`git status --porcelain` empty), and `<file>` exists and is not empty.
-2. Finds the version: `0.1.N`, one past the highest tag of the form `v0.1.<digits>`, or `0.1.1` if there is none. Refuses if `v0.1.N` exists.
+2. Finds the version: the series `MAJOR.MINOR` from the POM's `revision` (refusing one not `<digits>.<digits>-SNAPSHOT`), and `MAJOR.MINOR.N` one past the series' highest `vMAJOR.MINOR.<digits>` tag, or `MAJOR.MINOR.0`. Before that, it reads `origin`'s tags (`git ls-remote --tags origin`, its own assignment, so that an unreachable `origin` stops it rather than reading as no tags) and refuses if `origin` has a tag of the series this clone lacks, or at another commit (peeled), so that a stale clone cannot pick a version already released; and refuses a tag of the series here that `origin` lacks (push it, or delete it), so that an old local tag cannot move the version past `origin`'s. Refuses if `vMAJOR.MINOR.N` exists.
 3. Refuses unless a record of a green build exists for `HEAD`'s tree, and says to run `scripts/verify.sh`.
-4. Builds and installs the release from clean, `mvn -B -Drevision=0.1.N -DskipTests -Djacoco.check.skip=true clean install`: the record shows the tests green for this tree.
-5. Writes the release's entry to `RELEASES.md`: the version and date, `HEAD`'s commit, the test count from the record, the install coordinates, and `### Changes` followed by the contents of `<file>`. The entry takes the place of the `## Unreleased` section's contents (up to the next `## ` heading), and an empty `## Unreleased` stays above it, so the next tasks' changes go there. The line "No release has been made yet." is removed.
-6. Commits `RELEASES.md` alone as `Release 0.1.N`, with the `--trailer` lines given, then tags that commit `v0.1.N`, annotated. Nothing is pushed. If writing or committing fails, `RELEASES.md` is restored from `HEAD`.
+4. Builds and installs the release from clean, `mvn -B -Drevision=<version> -DskipTests -Djacoco.check.skip=true clean install`: the record shows the tests green for this tree.
+5. Writes the release's entry to `RELEASES.md`: the version and date, `HEAD`'s commit, the test count from the record, the Maven Central coordinates, and `### Changes` followed by the contents of `<file>`. The entry takes the place of the `## Unreleased` section's contents (up to the next `## ` heading), and an empty `## Unreleased` stays above it, so the next tasks' changes go there; without one, it goes above the newest release of any series (`^## \d+\.\d+\.\d+ `).
+6. Commits `RELEASES.md` alone as `Release <version>`, with the `--trailer` lines given, then tags that commit `v<version>`, annotated. Nothing is pushed: the `release` skill pushes `main` and the tag. If writing or committing fails, `RELEASES.md` is restored from `HEAD`.
+
+`scripts/tests/test-release.sh` tests steps 2 and 5 against a stub `mvn` in scratch repositories with a bare `origin`: the first release of a series, the next one numerically (1.0.10 after 1.0.9), a new series, the `v0.1.*` and `old-v1.0.*` tags not counted, a stale clone, a tag at another commit, an unreachable `origin`, a bad `revision`, and the entry's place.
+
+### `deploy.sh`
+
+Built (#83). `scripts/release/deploy.sh [--dry-run] <version>`: the manual deploy to Maven Central, stopping at the Central Portal's validation, after which the maintainer clicks Publish, or Drop. [maven-central.md](maven-central.md), section 5, has its steps: the refusals (a major of 0, the environment, another build, `gpg`; the tag here and on `origin` at one commit, or for a dry run the next version from a clean `HEAD` with no such tag); the record of a green full verify for the tree of the tag's parent (whose release commit may change `RELEASES.md` alone), or `HEAD`'s; the build, `mvn -B -Drevision=<version> -P 'soliscode-publish,!soliscode-merge,!soliscode-iterate' clean deploy`, in a temporary worktree, every gate again; and the check of the staged bundle. It and any `mvn` that runs the parent's `soliscode-publish` profile to `deploy` are on `CLAUDE.md`'s approval list, and the plugin's approval hook asks before each. `scripts/tests/test-deploy.sh` tests its refusals, its command line and the bundle check, against stubs.
+
 
 ## Git hooks
 
@@ -152,16 +162,15 @@ Inherited, not run by the gates or a verify (since #9; `scripts/publish-javadoc.
 
 ## The published Javadoc
 
-Built (#77, #82), from soliscode-parent 0.1.19's template set (the revision in `docs/.doc-templates-version`; its design is the parent's `docs/design/reference/documentation.md`, section 3). The newest three releases' Javadoc, from 0.1.6 on (the release current when #77 merged; 0.1.1 to 0.1.5 are not published), is on the project's GitLab Pages site, once the first publish below has run, `https://soliscode.gitlab.io/soliscode-test/<version>/`, the newest also at `/latest/`, and `/` lists the versions.
-- **`scripts/publish-javadoc.sh <version>`**, the parent's, unchanged. It builds the release's site in a worktree of the tag `v<version>` (`mvn -B -Drevision=<version> -DskipTests -Dmaven.test.skip.exec=true package site`, which runs no test, since parent 0.1.15), so the working copy is not touched; stores `apidocs/` as the generic package `javadoc/<version>/javadoc.zip`, unless that version is stored already (a tag does not change); starts a pipeline on the project's default branch, `main` (since parent 0.1.16), with the newest stored versions as its input (three, or the root POM's `soliscode.javadoc.site.versions`, which this project does not set; since parent 0.1.19: older versions stay in the registry but leave the site, and `latest/` is a redirect to the newest, with a rewrite that serves every page under it); runs this machine's project runner for that one job; and checks the site over HTTP, without credentials. `--check <version>` prints the project's settings, the runner's readiness and who can read the site, and changes nothing; `--store-only <version>` stores without starting a pipeline; `--register-runner` registers the runner, once per machine and project. It refuses a site or registry readable more widely than the source, so this project is public (the user's decision on #77, 2026-11-23): the script checks three surfaces, all set for everyone (visibility `public`, and the repository, Pages and package registry `enabled`, which on a public project is everyone; `--check` reads them). The project's other features are set apart from these: today issues, merge requests, the wiki, snippets, the container registry and CI/CD are `enabled`, with `public_jobs` on, so they and the job logs are readable by everyone too. It can be cloned over HTTPS without membership; the guide pages that said it was private (`docs/user-guide/getting-started/installation.md`, `docs/developer-guide/contributing/workflow.md`, `docs/developer-guide/getting-started/dev-environment.md`) no longer do. It refuses a runner paused in GitLab, and gives up on a Pages site that does not answer (since parent 0.1.17). While it runs, no other Maven build runs and nothing is committed (the git hooks start Maven).
-- **`.gitlab-ci.yml`**, the parent's, unchanged: the one pipeline. It runs only when started through the API (no push, merge request or schedule starts one), and its one job, `pages`, tagged `soliscode-pages` so that only a publisher's project runner takes it, on a pinned `alpine` image (dependency-management.md), runs `scripts/pages-site.sh` (the parent's, unchanged, since 0.1.19; commit it with `.gitlab-ci.yml`), which downloads each listed version, unzips it into the site, and refuses a site over 10^9 bytes or 200,000 entries before GitLab Pages does, with a warning above 80%. It builds nothing and runs no gate. GitLab reads it from `main`, so a publish runs only once `main` has it. Check a change with `glab ci lint`.
-- **Settings, set once** (each the user's to approve): the project public, Pages `enabled` (everyone, on a public project), the unique domain off, so that the address is `https://soliscode.gitlab.io/soliscode-test/`, and a project runner on each publisher's Mac (`brew install gitlab-runner`, Docker running, `scripts/publish-javadoc.sh --register-runner`). The developer guide's [CI and the Javadoc site](../../developer-guide/maintainers/ci-cd.md) has the detail.
-- **In a release**, the `release` skill pushes `main` after `release.sh` (`git push origin main`), then runs `scripts/publish-javadoc.sh 0.1.N` in the background, telling the user it builds the site at the tag without running the tests, and holds off other builds and commits. If the push fails (origin has moved on, so the release was made on a stale `main`), the skill stops before the publish and reports it: the release is local and stands, and the user decides how `main` is reconciled. The publish runs only once `main` is pushed, so the site never shows a release whose `RELEASES.md` entry GitLab lacks. A failed publish does not undo the release: the tag and the installed artifacts stand. It is reported, and the script run again, which skips a stored version. The tag need not be pushed: the script builds from the local tag.
-- **One publisher at a time** (the parent's stated limit, documentation.md, section 3.2). The script reads the stored versions before it checks for a running pipeline, so two maintainers publishing at once could deploy an older list after a newer one, taking the newer version off the site. Publish from one place at a time. The script's last check, with the site readable by everyone, compares the deployed `versions.txt` with the registry and fails on a mismatch: then run it again, which skips the stored version and redeploys the newest stored ones.
-- **The first publish** is after #77's merge, since a push starts no pipeline and GitLab's `main` needs `.gitlab-ci.yml` first: `scripts/publish-javadoc.sh 0.1.6`, the release current then. `v0.1.6` builds on parent 0.1.12, so soliscode-parent's 0.1.12 release (the parent, its build tools, its plugins and the performance API) must be in the local Maven repository (they are, from that release). The script's own checks, over HTTP without credentials, show the site: `/0.1.6/`, `/latest/` and `/latest/VERSION`, and `versions.txt` against the registry. Their result goes on #77. Until then the site is empty; the settings, the runner and the files above are Built before the merge, and the published site is Built with that result.
+Partly built (#77, #82, #83), from soliscode-parent 1.1.0's template set (the revision in `docs/.doc-templates-version`; its design is the parent's `docs/design/reference/documentation.md`, section 3, and `github.md`, section 2). Built: the script, the workflow and `pages-site.sh` below. Designed until its result is on #83 (maven-central.md, section 7, step 6): the site, with the newest releases' Javadoc from 1.0.0 on at `https://soliscode.github.io/soliscode-test/<version>/`, the newest also at `/latest/`, and `/` listing the versions. Until then GitHub Pages still serves the old 1.0.14 Maven site from the `gh-pages` branch. The versions 0.1.6 to 0.1.8, published to GitLab Pages until #83, are not carried over.
+- **`scripts/publish-javadoc.sh <version>`**, the parent's, unchanged. It builds the release's site in a worktree of the tag `v<version>`, running no test, stores the Javadoc as an asset of the tag's GitHub release (so the tag must be on GitHub), runs the Pages workflow with the newest stored versions, and checks the site over HTTP, without credentials. `--check <version>` prints the repository's visibility and Pages settings, and changes nothing. It refuses a repository that is not public, or whose Pages is not built by GitHub Actions.
+- **`.github/workflows/pages.yml`** and **`scripts/pages-site.sh`**, the parent's, unchanged, committed together: the one workflow. It runs only when the script starts it, unpacks the stored versions into the site, and builds nothing and runs no gate. GitHub reads it from the default branch, `main`, so a publish runs only once `main` has it. Its pinned actions are in dependency-management.md.
+- **Settings, set once** (the user's to approve, #83): the repository public, and Pages switched from the old `gh-pages` branch (`build_type` `legacy`, the old 1.0.14 Maven site) to GitHub Actions (`gh api -X PUT repos/soliscode/soliscode-test/pages -f build_type=workflow`). The `gh-pages` branch is then kept as the tag `old-gh-pages` and deleted (maven-central.md, section 7). The GitLab runner a publisher registered for the old pipeline is theirs to remove.
+- **In a release**, the `release` skill pushes `main` and the tag, deploys, then runs `scripts/publish-javadoc.sh <version>` in the background, telling the user it builds the site at the tag without running the tests, and holds off other builds and commits. A failed publish does not undo the release: the script is run again once the cause is fixed, and skips a stored version.
+- **One publisher at a time** (the parent's stated limit).
+
 
 ## What the build does not have
 
-- No CI pipeline that builds or runs a gate: the gates run locally. The old `.gitlab-ci.yml` included a file soliscode-parent does not have, so its pipelines failed before any job ran from `69f5333` on (#3); #11 removed it. The only pipeline is the Pages one (#77, "The published Javadoc"), which builds nothing.
-- No deployment of the Maven artifacts to a remote repository: releases are installed in `~/.m2` only. The Javadoc's zip is stored in the project's package registry ("The published Javadoc").
+- No CI pipeline that builds or runs a gate: the gates run locally. The old `.gitlab-ci.yml` included a file soliscode-parent does not have, so its pipelines failed before any job ran from `69f5333` on (#3); #11 removed it. The only workflow is the Pages one (#77, #83, "The published Javadoc"), which builds nothing. A deploy to Maven Central runs on the maintainer's machine (#83, "Releases").
 - No benchmarks.

@@ -1,7 +1,7 @@
 # SolisCode Test
 
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE.txt)
-[![API reference: Javadoc](https://img.shields.io/badge/API%20reference-Javadoc-informational)](https://soliscode.gitlab.io/soliscode-test/latest/)
+[![API reference: Javadoc](https://img.shields.io/badge/API%20reference-Javadoc-informational)](https://soliscode.github.io/soliscode-test/latest/)
 
 **SolisCode Test** is a Java library for people who write JUnit 6 tests that gives them ready-made test suites for the JDK's interfaces, the assertions JUnit lacks, and support for testing thread safety.
 
@@ -50,16 +50,18 @@ The library is a work in progress: more interfaces get contracts in later releas
 
 **You need:** Java 25 and Maven 3.9 or later, on macOS or Linux.
 
-Before 1.0.0, no SolisCode release is deployed to a remote repository. You build it from its release commit (`RELEASES.md` names it; the tags are not on GitLab yet) and install it into your local Maven repository, after the SolisCode parent it builds on. The [Installation guide](docs/user-guide/getting-started/installation.md) gives the steps. Then add it to your POM, in the `test` scope (a library that adds contracts of its own for interfaces outside the JDK uses it in the `compile` scope instead):
+SolisCode Test is on Maven Central. Add it to your POM, in the `test` scope (a library that adds contracts of its own for interfaces outside the JDK uses it in the `compile` scope instead):
 
 ```xml
 <dependency>
   <groupId>com.soliscode</groupId>
   <artifactId>soliscode-test</artifactId>
-  <version>0.1.6</version>
+  <version>1.0.0</version>
   <scope>test</scope>
 </dependency>
 ```
+
+It needs `com.soliscode:soliscode-performance-api` at 1.1.0 or later, which Maven brings with it. If your project builds on the SolisCode parent, use parent 1.1.0 or a later 1.1 release: an older parent manages that library down to its own version. The [Installation guide](docs/user-guide/getting-started/installation.md) has the detail.
 
 ## Quick start
 
@@ -93,7 +95,7 @@ Next: work through the [First steps tutorial](docs/user-guide/getting-started/fi
 | Guide | For |
 |---|---|
 | [User guide](docs/user-guide/README.md) | Installing, using and configuring SolisCode Test |
-| [API reference](https://soliscode.gitlab.io/soliscode-test/latest/) | The Javadoc of every public class and method, for the newest release; [the packages and contracts](docs/user-guide/reference/api.md) in brief |
+| [API reference](https://soliscode.github.io/soliscode-test/latest/) | The Javadoc of every public class and method, for the newest release; [the packages and contracts](docs/user-guide/reference/api.md) in brief |
 | [Developer guide](docs/developer-guide/README.md) | Building from source, how the code is laid out, contributing |
 | [Releases](RELEASES.md) | What changed in each release |
 
@@ -103,8 +105,8 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). Every outside contribution needs 
 
 ## Getting help
 
-- **Questions, bug reports and feature requests:** [open an issue](https://gitlab.com/soliscode/soliscode-test/-/issues). There is no forum or chat.
-- **Security problems:** don't describe them in a public issue. Open a [confidential issue](docs/developer-guide/maintainers/security.md) instead.
+- **Questions, bug reports and feature requests:** [open an issue](https://github.com/soliscode/soliscode-test/issues). There is no forum or chat.
+- **Security problems:** don't describe them in a public issue. Report them privately, as [Security response](docs/developer-guide/maintainers/security.md) says.
 
 ## Licence
 

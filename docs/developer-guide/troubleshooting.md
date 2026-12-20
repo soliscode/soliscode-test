@@ -11,10 +11,10 @@ scripts/verify.sh
 
 ## Setup
 
-### Maven cannot find `com.soliscode:soliscode-parent:0.1.19`, or `soliscode-performance-api`
+### Maven cannot find `com.soliscode:soliscode-parent:1.1.0`, or `soliscode-performance-api`
 
-**Cause:** the parent is not in `~/.m2`. No SolisCode release is deployed before 1.0.0, and the POM's empty `<relativePath/>` keeps Maven from looking in a sibling directory. `com.soliscode:soliscode-performance-api` is installed by the parent's release, so it is missing for the same reason.
-**Fix:** install the parent at 0.1.19 as its guide says, in [Installing a release on another machine](https://gitlab.com/soliscode/soliscode-parent/-/blob/v0.1.19/docs/guide/08-maintainers.md#installing-a-release-on-another-machine).
+**Cause:** Maven could not download them from Maven Central: the build ran offline (`-o`), your Maven settings send every download to a mirror without Central's artifacts, or `<parent>` names a version before 1.1.0, the first release deployed to Central. The POM's empty `<relativePath/>` keeps Maven from looking in a sibling directory. `com.soliscode:soliscode-performance-api` is released with the parent, so it is missing for the same reason.
+**Fix:** build once with the network and a mirror that has Central, and keep `<parent>` at 1.1.0 or later. A parent before 1.1.0 is installed as its guide says, in [Installing a release on another machine](https://github.com/soliscode/soliscode-parent/blob/v1.1.0/docs/guide/08-maintainers.md#installing-a-release-on-another-machine).
 
 ### `verify.sh` refuses to run
 
@@ -31,7 +31,7 @@ scripts/verify.sh
 ### A gate fails the build
 
 **Cause:** the code breaks one of the parent's rules.
-**Fix:** find the gate's message in the output. The parent's [Troubleshooting](https://gitlab.com/soliscode/soliscode-parent/-/blob/v0.1.19/docs/guide/06-troubleshooting.md) page explains each one, and how to fix it. Don't turn the gate off: the switches that would are on [`CLAUDE.md`](../../CLAUDE.md)'s list, and need the maintainer's approval, and the build refuses a change to a gate's plugin. If it fires on code your change did not touch, say so on the issue ([Coding standards](contributing/coding-standards.md#the-gates)).
+**Fix:** find the gate's message in the output. The parent's [Troubleshooting](https://github.com/soliscode/soliscode-parent/blob/v1.1.0/docs/guide/06-troubleshooting.md) page explains each one, and how to fix it. Don't turn the gate off: the switches that would are on [`CLAUDE.md`](../../CLAUDE.md)'s list, and need the maintainer's approval, and the build refuses a change to a gate's plugin. If it fires on code your change did not touch, say so on the issue ([Coding standards](contributing/coding-standards.md#the-gates)).
 
 ### The pre-commit hook fails, or two builds clash
 
@@ -46,7 +46,7 @@ scripts/verify.sh
 ### The install gate passes, but the full verify fails the architecture rules
 
 **Cause:** the architecture gate runs at `prepare-package`, with the tests, so neither `mvn test` nor the install gate (`-DskipTests`) runs it.
-**Fix:** run `mvn -B verify`, and fix what it reports ([the parent's architecture page](https://gitlab.com/soliscode/soliscode-parent/-/blob/v0.1.19/docs/guide/03-gates/architecture.md)). A new package dependency that makes a cycle is the usual cause ([Code layout](architecture/code-layout.md#dependency-rules)).
+**Fix:** run `mvn -B verify`, and fix what it reports ([the parent's architecture page](https://github.com/soliscode/soliscode-parent/blob/v1.1.0/docs/guide/03-gates/architecture.md)). A new package dependency that makes a cycle is the usual cause ([Code layout](architecture/code-layout.md#dependency-rules)).
 
 ## Tests
 
@@ -63,7 +63,7 @@ scripts/verify.sh
 ### The build refuses Surefire's `argLine`
 
 **Cause:** a plain `<argLine>` in Surefire's configuration would replace JaCoCo's agent, and the coverage check would then pass without measuring anything. The build refuses one at `validate`.
-**Fix:** put extra JVM flags in the `argLine` property, or after `@{argLine}` ([the parent's page](https://gitlab.com/soliscode/soliscode-parent/-/blob/v0.1.19/docs/guide/04-everyday-work.md#extra-jvm-flags-for-your-tests)).
+**Fix:** put extra JVM flags in the `argLine` property, or after `@{argLine}` ([the parent's page](https://github.com/soliscode/soliscode-parent/blob/v1.1.0/docs/guide/04-everyday-work.md#extra-jvm-flags-for-your-tests)).
 
 ## Docs build
 
@@ -73,7 +73,7 @@ Check that it is public or protected, and has a comment. See [Documentation stan
 
 ## Still stuck?
 
-Ask in an [issue](https://gitlab.com/soliscode/soliscode-test/-/issues), with the output of `java -version`, `mvn -version` and the failing build.
+Ask in an [issue](https://github.com/soliscode/soliscode-test/issues), with the output of `java -version`, `mvn -version` and the failing build.
 
 ## See also
 

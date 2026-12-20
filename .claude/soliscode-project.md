@@ -1,6 +1,5 @@
 ---
-gitlab-project: soliscode/soliscode-test
-gitlab-project-id: 72689075
+github-repo: soliscode/soliscode-test
 ---
 # soliscode-test: the project file for the soliscode plugin
 
@@ -13,17 +12,17 @@ SolisCode Test, a Java library of JUnit 6 contracts, breakable implementations, 
 ## Labels
 
 - `area::build` for the build and its gates, `area::ai-dev` for the agent instructions, skills and reviewers. `bug` (a fault in the library) is the project's own too.
-- `fix` (a bug) and `quality` are group labels this project may use.
+- `fix` (a bug) and `quality` may be used too, and the status labels `workflow::planned`, `workflow::in-progress` and `workflow::blocked`.
 - This project has no modules or features of its own, so no `module::` or feature labels.
-- The label picker shows every group label. Never put one on an issue here unless it is listed above, and never delete or rename a group label: that changes it for every project in the group.
+- GitHub has no group labels: each label is this repository's own (#83). Never put one on an issue here unless it is listed above, and don't create, rename or delete one without the user's ask.
 
 ## Other projects
 
-soliscode-parent is `soliscode/soliscode-parent` (`72688995`), soliscode-common `soliscode/soliscode-common` (`88563715`), soliscode-quant `soliscode/soliscode-quant` (`88456548`). A blocker there is written fully qualified (`**Blocked by:** soliscode/soliscode-parent#M`) and linked with that project's ID as `target_project_id`.
+soliscode-parent is the GitHub repository `soliscode/soliscode-parent`, soliscode-common `soliscode/soliscode-common`, soliscode-quant `soliscode/soliscode-quant`. A blocker there is written fully qualified (`**Blocked by:** soliscode/soliscode-parent#M`) and linked as a *blocked by* dependency on that issue (`soliscode:github-task`). Each repository's issues kept their GitLab numbers when they moved (#83), so a reference to an issue there means the same issue it did.
 
 ## Decisions that are the user's
 
-A new compile-scope dependency; a change to public API that breaks callers once 0.1.1 is released (before 0.1.1, public API may break where the task calls for it, each break recorded in `RELEASES.md`); a suppression of a kind `java-conventions.md` does not list; a gate rule that doesn't fit the code; which JDK interfaces get a contract (constitution, goal 2).
+A new compile-scope dependency; a change to public API that breaks callers, which from 1.0.0 also moves the version to the next major (semantic versioning, the user's decision 5 on #83; `docs/design/reference/maven-central.md`), each break recorded in `RELEASES.md`; a deploy to Maven Central (`scripts/release/deploy.sh`, a dry run too) and the Publish in the Portal; a suppression of a kind `java-conventions.md` does not list; a gate rule that doesn't fit the code; which JDK interfaces get a contract (constitution, goal 2).
 
 ## Design
 
@@ -56,4 +55,4 @@ Read `docs/design/system/constitution.md` and `architecture.md` before writing c
 
 **Finding uses:** every use of a symbol is found with a text search across `src`, main and test (`grep -rn '<Name>' src`); the Java language server's answers are a lower bound.
 
-**Commands a reviewer may run** (read-only): `git diff`, `git log`, `grep`, `glab issue view`, and a single targeted Maven test (`mvn -B -Dtest=Class test`) to confirm a finding, only if no other build is running (`pgrep -f maven` shows none). No Maven build in a design review, and never `mvn install`.
+**Commands a reviewer may run** (read-only): `git diff`, `git log`, `grep`, `gh issue view`, and a single targeted Maven test (`mvn -B -Dtest=Class test`) to confirm a finding, only if no other build is running (`pgrep -f maven` shows none). No Maven build in a design review, and never `mvn install`.

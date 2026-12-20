@@ -10,14 +10,14 @@
     ]
   },
   "enabledPlugins": {
-    "soliscode@soliscode-0.1.19": true
+    "soliscode@soliscode-1.1.0": true
   },
   "extraKnownMarketplaces": {
-    "soliscode-0.1.19": {
+    "soliscode-1.1.0": {
       "source": {
         "source": "git",
-        "url": "https://gitlab.com/soliscode/soliscode-parent.git",
-        "ref": "v0.1.19"
+        "url": "https://github.com/soliscode/soliscode-parent.git",
+        "ref": "v1.1.0"
       }
     }
   }

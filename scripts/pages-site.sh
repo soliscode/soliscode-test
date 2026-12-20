@@ -2,80 +2,111 @@
 # Copyright 2025 Evan Bergstrom
 # SPDX-License-Identifier: Apache-2.0
 
-# The pages job's work (.gitlab-ci.yml), moved out of the YAML in #41 so that a test can run it: unpacks each stored
-# Javadoc version into public/<version>/, sends latest/ to the newest (a 200 rewrite in public/_redirects for a deep
-# link, and a small index.html for latest/ itself, not a copy), writes the index and the files publish-javadoc.sh
-# reads, then measures the site and refuses one over GitLab.com's Pages caps before GitLab does
-# (docs/design/reference/documentation.md, section 3.8). POSIX sh, since the job's alpine image has busybox's ash
-# and no Bash. It builds nothing. A child that publishes has a copy, installed by soliscode:docs with
-# publish-javadoc.sh and .gitlab-ci.yml from the tag of its parent version.
+# The pages workflow's work (.github/workflows/pages.yml), a file of its own so that a test can run it: unpacks each
+# stored Javadoc version, which the job has downloaded from its GitHub release, into public/<version>/, writes
+# latest/ as stub pages that send a reader on to the newest (GitHub Pages has no rewrites), writes the index and the
+# files publish-javadoc.sh reads, then measures the site and refuses one over GitHub Pages' 1 GB before the upload
+# (docs/design/reference/documentation.md, section 3; github.md, section 2.5). POSIX sh, as the runner's sh (dash)
+# runs it. It builds nothing and downloads nothing. A child that publishes has a copy, installed by soliscode:docs
+# with publish-javadoc.sh and the workflow from the tag of its parent version.
 #
-# Usage: VERSIONS="<version> ..." sh scripts/pages-site.sh   (in the pages job, with GitLab's CI_ variables)
+# Usage: GITHUB_RUN_ID=<run id> sh scripts/pages-site.sh <zip directory> <version>...
+#        (each version's javadoc-<version>.zip in the directory, oldest first; the last is latest/)
 
 set -eu
+# No path here is a pattern: a version given as * must reach the check below as it is.
+set -f
 
 say() { echo "pages-site.sh: $*"; }
 refuse() { echo "pages-site.sh: refused: $*"; exit 1; }
 
-# GitLab.com's caps on a Pages site: "1 GB", read as the smaller 10^9 bytes and applied to the extracted files, which
-# for Javadoc are larger than the archive; and 200,000 file entries, directories included (section 3.8). The two
-# variables are for the test: raising one only moves the refusal back to GitLab. Set but empty, one refuses.
+# GitHub Pages' cap on a published site, "1 GB", read as the smaller 10^9 bytes, applied to the files. The variable is
+# for the test: raising it only moves the refusal back to GitHub. Set but empty, it refuses.
 cap=${PAGES_SITE_CAP-1000000000}
-entry_cap=${PAGES_SITE_ENTRY_CAP-200000}
 case $cap in '' | *[!0-9]*) refuse "PAGES_SITE_CAP ('$cap') is not a whole number of bytes" ;; esac
-case $entry_cap in '' | *[!0-9]*) refuse "PAGES_SITE_ENTRY_CAP ('$entry_cap') is not a whole number of entries" ;; esac
-# Leading zeros go, or sh's arithmetic would read the caps as octal.
+# Leading zeros go, or sh's arithmetic would read the cap as octal.
 cap=${cap#"${cap%%[!0]*}"}
-entry_cap=${entry_cap#"${entry_cap%%[!0]*}"}
 cap=${cap:-0}
-entry_cap=${entry_cap:-0}
 [ "$cap" -gt 0 ] || refuse "PAGES_SITE_CAP is 0"
-[ "$entry_cap" -gt 0 ] || refuse "PAGES_SITE_ENTRY_CAP is 0"
 
-[ -n "${VERSIONS:-}" ] || refuse "no versions given"
-[ -n "${CI_PAGES_URL:-}" ] || refuse "CI_PAGES_URL is not set"
+[ $# -ge 1 ] || refuse "usage: sh scripts/pages-site.sh <zip directory> <version>..."
+zips=$1
+shift
+versions=""
+for version in "$@"; do versions="${versions:+$versions }$version"; done
+# shellcheck disable=SC2086 # split and joined again, so that spaces around a version do not count
+versions=$(printf '%s ' $versions)
+versions=${versions% }
+[ -n "$versions" ] || refuse "no versions given"
+for version in $versions; do
+    case $version in '' | *[!0-9.]* | .* | *. | *..*) refuse "'$version' is not a version" ;; esac
+done
+run_id=${GITHUB_RUN_ID:-}
+case $run_id in '' | *[!0-9]*) refuse "GITHUB_RUN_ID ('$run_id') is not a run id" ;; esac
+[ -d "$zips" ] || refuse "no directory of zips at $zips"
+# The site's title: the repository's name, as GitHub gives it to the job.
+title=${GITHUB_REPOSITORY:-}
+title=${title##*/}
+[ -n "$title" ] || title=Javadoc
+
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
 
 # The site's index page, for the versions $2..., the newest $1, to standard output.
 write_index() {
     newest=$1
     shift
-    echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-    echo "<title>$CI_PROJECT_TITLE API reference</title></head><body>"
-    echo "<h1>$CI_PROJECT_TITLE API reference</h1><ul>"
-    echo "<li><a href=\"latest/\">latest</a> ($newest)</li>"
-    for version in "$@"; do echo "<li><a href=\"$version/\">$version</a></li>"; done
-    echo '</ul></body></html>'
+    printf '%s\n' '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+    printf '%s\n' "<title>$title API reference</title></head><body>"
+    printf '%s\n' "<h1>$title API reference</h1><ul>"
+    printf '%s\n' "<li><a href=\"latest/\">latest</a> ($newest)</li>"
+    for version in "$@"; do printf '%s\n' "<li><a href=\"$version/\">$version</a></li>"; done
+    printf '%s\n' '</ul></body></html>'
 }
 
-# The bytes (bytes), the entries (entries) or the bytes of the entries' paths, a newline each (paths), under public/,
-# public/ itself included, leaving out each path after $1
-# (and, for a directory, all under it). It prints the count, or nothing and returns 1 if it could not measure: POSIX
-# sh has no pipefail, so find's success is recorded apart from the pipe, as an ok in a marker file of the measure's
-# own outside public/, which counts only if find exited 0 and the marker was written; wc must succeed, with digits.
-# busybox's find was seen to exit 0 when a cat it ran for a batch of files failed (alpine:3.22.2, 6,000 files), so
-# each batch's cat records its own failure by removing a file made beside the marker before the walk, whose absence
-# refuses too: a removal needs no new file, so a full disk or no free inode cannot hide it.
+# The stub under latest/ of the newest's page $1 (a path under the version's directory): a page that answers 200 and
+# sends the reader to the newest's same page, relative to its own depth, by a line of script that keeps the link's
+# fragment (a method's anchor), a meta refresh for a reader without script, a canonical link, and a plain link.
+write_stub() {
+    path=$1
+    case $path in *'"'* | *"'"* | *'<'* | *'>'* | *'&'* | *'\'*) refuse "a page's path holds a character a stub cannot carry: $path" ;; esac
+    rest=$path
+    up=../
+    while :; do
+        case $rest in */*) rest=${rest#*/} up=../$up ;; *) break ;; esac
+    done
+    target=$up$latest/$path
+    {
+        printf '%s\n' '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+        printf '%s\n' "<title>$title API reference, latest ($latest)</title>"
+        printf '%s\n' "<script>location.replace(\"$target\" + location.hash)</script>"
+        printf '%s\n' "<meta http-equiv=\"refresh\" content=\"0; url=$target\">"
+        printf '%s\n' "<link rel=\"canonical\" href=\"$target\">"
+        printf '%s\n' "</head><body><p>The newest release is $latest: <a href=\"$target\">$target</a>.</p></body></html>"
+    } > "public/latest/$path"
+}
+
+# The bytes of the files under public/, leaving out each path after $1... (and, for a directory, all under it). It
+# prints the count, or nothing and returns 1 if it could not measure: POSIX sh has no pipefail, so find's success is
+# recorded apart from the pipe, as an ok in a marker file of the measure's own outside public/, which counts only if
+# find exited 0 and the marker was written; wc must succeed, with digits. A find was seen to exit 0 when a cat it ran
+# for an earlier batch of files failed (busybox's, for #41), so each batch's cat records its own failure by removing
+# a file made beside the marker before the walk, whose absence refuses too: a removal needs no new file, so a full
+# disk or no free inode cannot hide it.
 measure() {
-    kind=$1
-    shift
     prune=""
     for path in "$@"; do prune="$prune -path $path -prune -o"; done
     marker=$(mktemp) || return 1
     : > "$marker" && [ ! -s "$marker" ] && : > "$marker.clean" || { rm -f "$marker" "$marker.clean"; return 1; }
     # $prune is unquoted on purpose: its words are find's arguments, and the paths are public/ and version numbers.
     # shellcheck disable=SC2086
-    if [ "$kind" = bytes ]; then
-        count=$({ find public $prune -type f -exec sh -c 'cat -- "$@" || rm -f "$0"' "$marker.clean" {} + \
-            && echo ok > "$marker"; } | wc -c) || count=""
-    elif [ "$kind" = paths ]; then
-        count=$({ find public $prune -print && echo ok > "$marker"; } | wc -c) || count=""
-    else
-        count=$({ find public $prune -print && echo ok > "$marker"; } | wc -l) || count=""
-    fi
+    count=$({ find public $prune -type f -exec sh -c 'cat -- "$@" || rm -f "$0"' "$marker.clean" {} + \
+        && echo ok > "$marker"; } | wc -c) || count=""
     written=$(cat "$marker" 2> /dev/null || true)
     [ -e "$marker.clean" ] || written=failed
     rm -f "$marker" "$marker.clean"
-    # macOS's wc pads its count with spaces; busybox's does not.
+    # macOS's wc pads its count with spaces; GNU's and busybox's do not.
+    # shellcheck disable=SC2086
     count=$(echo $count)
     [ "$written" = ok ] || return 1
     case $count in '' | *[!0-9]*) return 1 ;; esac
@@ -86,90 +117,59 @@ measure() {
 rm -rf public
 mkdir public
 latest=""
-for version in $VERSIONS; do
-    wget -q --header "JOB-TOKEN: ${CI_JOB_TOKEN:-}" -O javadoc.zip \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/javadoc/$version/javadoc.zip"
-    mkdir -p "public/$version"
-    unzip -q javadoc.zip -d "public/$version"
-    # Each version's own marker, a name Javadoc never writes: read through latest/, it shows where the rewrite points.
-    echo "$version" > "public/$version/soliscode-version.txt"
-    rm javadoc.zip
+for version in $versions; do
+    zip=$zips/javadoc-$version.zip
+    [ -f "$zip" ] || refuse "no $zip: the job did not download version $version"
+    [ ! -e "public/$version" ] || refuse "version $version is given twice"
+    mkdir "public/$version"
+    unzip -q "$zip" -d "public/$version"
     latest=$version
 done
+[ -f "public/$latest/index.html" ] || refuse "the newest version, $latest, has no index.html"
 
-# latest/: two real files, which Pages serves before any rule, and one rule for everything else under it. The rule's
-# prefix is the site's path, which a site on the default domain puts before every rule (/soliscode-parent here), and
-# which is empty with the unique domain on.
-mkdir -p public/latest
+# latest/: VERSION, and a stub for each page of the newest at the same path, its directories made first. The files
+# that are not pages get none: the newest's own pages load them from <newest>/. The lists go to files, so that a
+# find that fails ends the script rather than leaving latest/ short.
+mkdir public/latest
 echo "$latest" > public/latest/VERSION
-{
-    echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-    echo "<meta http-equiv=\"refresh\" content=\"0; url=../$latest/\">"
-    echo "<title>$CI_PROJECT_TITLE API reference, latest</title></head><body>"
-    echo "<p>The newest release is <a href=\"../$latest/\">$latest</a>.</p>"
-    echo '</body></html>'
-} > public/latest/index.html
-site=${CI_PAGES_URL#*://}
-case $site in */*) prefix=/${site#*/} ;; *) prefix="" ;; esac
-prefix=${prefix%/}
-echo "$prefix/latest/* $prefix/$latest/:splat 200" > public/_redirects
+(cd "public/$latest" && find . -type d) > "$scratch/dirs" || refuse "the newest's directories could not be listed"
+(cd "public/$latest" && find . -type f -name '*.html') > "$scratch/pages" \
+    || refuse "the newest's pages could not be listed"
+while IFS= read -r dir; do mkdir -p "public/latest/${dir#./}"; done < "$scratch/dirs"
+while IFS= read -r page; do write_stub "${page#./}"; done < "$scratch/pages"
 
 # shellcheck disable=SC2086
-for version in $VERSIONS; do echo "$version"; done > public/versions.txt
-echo "${CI_PIPELINE_ID:-}" > public/deployment.txt
-: > "public/deployment-${CI_PIPELINE_ID:-}.txt"
+for version in $versions; do echo "$version"; done > public/versions.txt
+echo "$run_id" > public/deployment.txt
+: > "public/deployment-$run_id.txt"
 # shellcheck disable=SC2086
-write_index "$latest" $VERSIONS > public/index.html
+write_index "$latest" $versions > public/index.html
 
-# The most the site's artifact can be: GitLab.com caps the compressed archive the job uploads, and a zip of files that
-# do not compress is their bytes, each path twice (its local header and the central directory) and 256 bytes for
-# each entry's headers, extra fields (GitLab Runner's writer adds several, in both places) and descriptor, about 160
-# at most. The byte cap is compared with this bound, which is never
-# below the extracted bytes, so it holds whether GitLab measures the archive or the files (section 3.8).
-archive_bound() { echo $(($1 + 2 * $2 + 256 * $3)); }
+bytes=$(measure) || refuse "the site could not be measured (its bytes)"
+say "the site is $bytes bytes ($((bytes * 100 / cap))% of the cap of $cap)"
 
-bytes=$(measure bytes) || refuse "the site could not be measured (its bytes)"
-entries=$(measure entries) || refuse "the site could not be measured (its entries)"
-paths=$(measure paths) || refuse "the site could not be measured (its paths)"
-archive=$(archive_bound "$bytes" "$paths" "$entries")
-say "the site is $bytes bytes, at most $archive as an archive ($((archive * 100 / cap))% of the cap of $cap), and" \
-    "$entries entries ($((entries * 100 / entry_cap))% of the cap of $entry_cap)"
-
-over=""
-[ "$archive" -le "$cap" ] || over="$cap bytes"
-if [ "$entries" -gt "$entry_cap" ]; then
-    over="${over:+$over and }$entry_cap entries"
-fi
-if [ -z "$over" ]; then
-    if [ $((archive * 100)) -gt $((cap * 80)) ] || [ $((entries * 100)) -gt $((entry_cap * 80)) ]; then
-        say "warning: the site is near GitLab's cap; lower soliscode.javadoc.site.versions, or leave more out of" \
-            "the Javadoc"
+if [ "$bytes" -le "$cap" ]; then
+    if [ $((bytes * 100)) -gt $((cap * 80)) ]; then
+        say "warning: the site is near GitHub Pages' cap; lower soliscode.javadoc.site.versions, or leave more out" \
+            "of the Javadoc"
     fi
     exit 0
 fi
 
-# Over a cap: the site as K=1 would deploy it, so that publish-javadoc.sh can say whether a smaller K helps. Every
+# Over the cap: the site as K=1 would deploy it, so that publish-javadoc.sh can say whether a smaller K helps. Every
 # other version's directory is left out, and the index and versions.txt are measured in their one-version forms.
 others=""
-for version in $VERSIONS; do [ "$version" = "$latest" ] || others="$others public/$version"; done
-scratch=$(mktemp -d)
+for version in $versions; do [ "$version" = "$latest" ] || others="$others public/$version"; done
 write_index "$latest" "$latest" > "$scratch/index.html"
 echo "$latest" > "$scratch/versions.txt"
 # shellcheck disable=SC2086
-one_bytes=$(measure bytes $others public/index.html public/versions.txt) \
+one_bytes=$(measure $others public/index.html public/versions.txt) \
     || refuse "the site could not be measured (the newest alone)"
-# shellcheck disable=SC2086
-one_entries=$(measure entries $others) || refuse "the site could not be measured (the newest alone)"
-# shellcheck disable=SC2086
-one_paths=$(measure paths $others) || refuse "the site could not be measured (the newest alone)"
 one_bytes=$((one_bytes + $(wc -c < "$scratch/index.html") + $(wc -c < "$scratch/versions.txt")))
-rm -rf "$scratch"
-one_archive=$(archive_bound "$one_bytes" "$one_paths" "$one_entries")
-if [ "$one_archive" -le "$cap" ] && [ "$one_entries" -le "$entry_cap" ]; then
-    fits="within the caps"
+if [ "$one_bytes" -le "$cap" ]; then
+    fits="within the cap"
 else
     fits="also over the cap"
 fi
-refuse "the site of versions $VERSIONS is $bytes bytes, at most $archive as an archive, and $entries entries, over" \
-    "GitLab.com's Pages cap of $over; a site of the newest, $latest, alone would be $one_bytes bytes, at most" \
-    "$one_archive as an archive, and $one_entries entries, $fits"
+refuse "the site of versions $versions is $bytes bytes, over GitHub Pages' cap of $cap bytes; a site of the newest," \
+    "$latest, alone would be $one_bytes bytes, $fits"

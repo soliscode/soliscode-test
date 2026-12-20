@@ -4,7 +4,7 @@
 
 ## Before you start
 
-- SolisCode Test 0.1.5 or later
+- SolisCode Test 1.0.0 or later, from Maven Central (the feature came in 0.1.5, before the library was on Central)
 - You have done [First steps](../getting-started/first-steps.md)
 
 ## Steps

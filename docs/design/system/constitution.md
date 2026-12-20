@@ -15,7 +15,7 @@ When a document and the code disagree, the code says what exists. A change that 
 
 ## 2. What the system is
 
-Built. A Java library for testing implementations of JDK interfaces with JUnit 6. One Maven module, `com.soliscode:soliscode-test`, with `com.soliscode:soliscode-parent:0.1.19` as its parent (#9, #14, #57, #64, #69, #71, #73, #79, #82); its packages are `com.soliscode.test.*` (#9). It provides:
+Built. A Java library for testing implementations of JDK interfaces with JUnit 6. One Maven module, `com.soliscode:soliscode-test`, with `com.soliscode:soliscode-parent:1.1.0`, from Maven Central, as its parent (#9, #14, #57, #64, #69, #71, #73, #79, #82, #83); its packages are `com.soliscode.test.*` (#9). It provides:
 
 | Part | What |
 |------|------|
@@ -30,7 +30,7 @@ Built. A Java library for testing implementations of JDK interfaces with JUnit 6
 
 It is a library of test code: its users put it on their test class path. It is for soliscode-common and soliscode-quant, the libraries of the split of the quant libraries (the user's decision of 2026-11-05, soliscode/soliscode-quant#6). soliscode-quant's own copy, `quant-test`, diverged from this project; its fixes were brought in by #2. Its first release under these coordinates is `0.1.1` (#3); [RELEASES.md](../../../RELEASES.md) has the version scheme and each release.
 
-It replaces `org.soliscode:soliscode-test` 1.0.x (Java 23, JUnit 5, semantic-release, a CI deploy), whose tags `v1.0.0`–`v1.0.14` stay (#3).
+It replaces `org.soliscode:soliscode-test` 1.0.x (Java 23, JUnit 5, semantic-release, a CI deploy), whose tags `v1.0.0`–`v1.0.14` were renamed `old-v1.0.0`–`old-v1.0.14` (#3, #83), so that this library's own series on Maven Central starts at `v1.0.0` (`docs/design/reference/maven-central.md`).
 
 ## 3. Goals
 
@@ -76,12 +76,12 @@ Nothing: every interface chosen under goal 2 (the user's decision, 2026-11-08, #
 ### 4.3 Not goals
 - A test runner or engine of its own: the contracts run on JUnit's.
 - Contracts for interfaces outside the JDK. A library that adds its own (soliscode-common, for example) builds them on this one's support interfaces.
-- A deploy of the Maven artifacts to a remote repository, or a CI pipeline that builds or runs a gate. Releases are local, and the gates run on the developer's machine (the user's decision, soliscode/soliscode-quant#6; the old pipeline was removed by #11). The published Javadoc is neither (Built, #77): `scripts/publish-javadoc.sh` builds it on the publisher's machine and stores it as a zip in the project's generic package registry, and the one pipeline's one job, on a project runner on that machine, unpacks it into the Pages site, building nothing (build-and-test.md, "The published Javadoc").
+- A CI pipeline that builds or runs a gate: the gates run on the developer's machine (the user's decision, soliscode/soliscode-quant#6; the old pipeline was removed by #11). A deploy to Maven Central is no longer a non-goal (the user's decision 2 on #83): from 1.0.0 each release is deployed by hand from the maintainer's machine, running every gate first, and stops at the Central Portal's validation for the maintainer to Publish (`docs/design/reference/maven-central.md`). The published Javadoc builds nothing either (#77, #83): `scripts/publish-javadoc.sh` builds it on the publisher's machine and stores it on the release's GitHub release, and the Pages workflow only unpacks it into the site (build-and-test.md, "The published Javadoc").
 
 ## 5. Constraints
 
 - Java 25 and Maven 3.9 or later (Built, #9; the parent's enforcer refuses older).
-- Dependencies come from Maven Central only. Nothing depends on a path outside this repository or on another local project, except the parent and the artifact released with it that the performance library uses, `soliscode-performance-api` (Built, #69, the user's decision), read from `~/.m2`.
+- Dependencies come from Maven Central only, the parent and the artifact released with it that the performance library uses, `soliscode-performance-api` (#69, the user's decision), among them since parent 1.1.0 (#83). Nothing depends on a path outside this repository or on another local project.
 - JUnit, OpenTest4J and JSpecify, and, for the performance library, HdrHistogram and `soliscode-performance-api` (Built, #69), are at compile scope, because the library's main code is test code its users run. A user declares it at test scope.
 
 ## 6. Rules every change keeps
@@ -114,7 +114,7 @@ Gates fail the build like a compile error; "the tests pass" is no substitute. Th
 - A contract test method that passes whatever the class under test does.
 - A break that changes more than one behaviour, or a break no contract can see and no reason explains.
 - A test whose expected value is computed by the code under test.
-- A to-do list in a document: work is tracked as GitLab issues (the soliscode plugin's `rules.md`, "Tasks", which `CLAUDE.md`, "Claude Code setup", names).
+- A to-do list in a document: work is tracked as GitHub issues (the soliscode plugin's `rules.md`, "Tasks", which `CLAUDE.md`, "Claude Code setup", names).
 - Describing what is designed as if it were built.
 
 ## 9. Success criteria
@@ -127,5 +127,5 @@ Gates fail the build like a compile error; "the tests pass" is no substitute. Th
 | Goal 3: the concurrency utilities have tests, and each chosen thread-safe interface a thread-safety contract that can fail | The utilities have tests (#12); `ThreadSafeCollectionContract` (#6, and `CLEAR_IS_NOT_THREAD_SAFE` by #7); `ThreadSafeSequencedCollectionContract` (#22); `ThreadSafeBlockingQueueContract` (#32), `ThreadSafeBlockingDequeContract` (#33), `ThreadSafeTransferQueueContract` (#34), `ThreadSafeConcurrentMapContract` (#35), which also covers `ConcurrentNavigableMap` (#36), `ThreadSafeFutureContract` (#44), `ThreadSafeExecutorServiceContract` (#45), `ThreadSafeLockContract` and `ThreadSafeReadWriteLockContract` (#46): Yes; and `CollectorContract`'s test of `CONCURRENT` (#47) |
 | Goal 4: each contract in `ContractCoverageTest` passes against a JDK class and its unbroken breakable, and fails for each break, an unchecked break having a reason | Yes for the 51 contracts it covers (#6, #47, #48, #50, #22, #30, #31, #32, #33, #34, #35, #36, #37, #38, #39, #55, #40, #41, #42, #43, #44, #45, #46, #70); `IntegerContract` is not covered |
 | Goal 5: only JUnit 6, OpenTest4J and JSpecify at compile scope, and HdrHistogram and the performance API for the performance library | Yes (#9); the performance library's two: Built (#69) |
-| Goal 5: `0.1.1` installed into `~/.m2` from a tag | Yes (#3) |
+| Goal 5: a release on Maven Central, deployed from a tag (`0.1.1` to `0.1.8` were installed locally only, #3) | Not yet: 1.0.0 is #83's |
 | Goal 6: every gate in section 7 passes | Yes (#10) |

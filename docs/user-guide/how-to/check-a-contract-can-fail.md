@@ -4,7 +4,7 @@
 
 ## Before you start
 
-- SolisCode Test 0.1.1 or later
+- SolisCode Test 1.0.0 or later, from Maven Central (the feature came in 0.1.1, before the library was on Central)
 - A test method of your own that tests an interface the library has a breakable for: here a small contract of your own for `List`
 
 ## Steps
