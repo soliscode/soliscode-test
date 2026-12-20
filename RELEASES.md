@@ -33,6 +33,13 @@ As a task merges, it adds what a user of the library will see differently under 
 
 ## Unreleased
 
+## 1.0.0 — 2026-12-20
+
+Commit `503ffa4`. Full verify: Tests run: 11784, Failures: 0, Errors: 0.
+
+Maven Central coordinates: `com.soliscode:soliscode-test:1.0.0`.
+
+### Changes
 - **On Maven Central, from 1.0.0 (T-0083).** `com.soliscode:soliscode-test` is deployed to Maven Central: add it as a `test`-scope dependency, with no local install. Its POM's parent is `com.soliscode:soliscode-parent:1.1.0`, also on Central, which manages its one SolisCode dependency, `com.soliscode:soliscode-performance-api`, at `1.1.0`. A project on an older parent (0.1.N) manages that artifact down to its own, older version: parent 0.1.19's upper-bound check (`requireUpperBoundDeps`) then refuses the build, and an earlier parent builds against the older API without a word. Move to parent 1.1.N, or manage `soliscode-performance-api` at `1.1.0` or later. [Upgrading](docs/user-guide/upgrading.md) says how.
 - **Semantic versioning from 1.0.0 (T-0083).** A breaking change to public API moves the major version, new public API the minor, and fixes the patch. The 0.1.N releases could break public API in any release.
 - **The Javadoc moves to GitHub Pages (T-0083)**, at `https://soliscode.github.io/soliscode-test/`, from 1.0.0. The GitLab Pages site, with 0.1.6 to 0.1.8, is no longer published.
