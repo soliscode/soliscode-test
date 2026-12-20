@@ -7,7 +7,8 @@ Documentation is part of the change, not a follow-up. A change that a user sees 
 | Kind | Where | Written | For |
 |---|---|---|---|
 | README | `README.md` | By hand, with its example as a test class in `src/test/java/com/soliscode/test/guide/` | Someone deciding whether to use the library |
-| User guide | `docs/user-guide/` | By hand, in Markdown, with its examples as test classes in `src/test/java/com/soliscode/test/guide/` | Users |
+| User guide | `docs/user-guide/`, also rendered on the website at [https://soliscode.com/test/guide/](https://soliscode.com/test/guide/) | By hand, in Markdown, with its examples as test classes in `src/test/java/com/soliscode/test/guide/` | Users |
+| Website | `site/`, at [https://soliscode.com/test](https://soliscode.com/test) | Its landing page read from `README.md` and `RELEASES.md`, and the user guide read in place, at build time ([`site/README.md`](../../../site/README.md)) | Someone deciding whether to use the library, and users |
 | **API reference** | `target/site/en/apidocs/`, built with `mvn -B site`, and each release's published at [https://soliscode.github.io/soliscode-test/latest/](https://soliscode.github.io/soliscode-test/latest/) | **Generated from the Javadoc comments** | Users |
 | Developer guide | `docs/developer-guide/` | By hand, in Markdown | Contributors and maintainers |
 | Design | `docs/design/` | By hand, in Markdown, with each task | Contributors and reviewers |
@@ -87,6 +88,7 @@ A page's example, and the README's, is a test class in `src/test/java/com/solisc
 - A language on every fenced code block. Commands use `sh`, output uses `text`.
 - Diagrams in Mermaid, in fenced `mermaid` blocks, kept small. No semicolons in a diagram: Mermaid reads one as the end of a statement.
 - Images in `docs/assets/`, with alt text that describes them.
+- **The website renders the user guide** (#84): each `docs/user-guide/<path>.md` is the page `https://soliscode.com/test/guide/<path>/`. A relative link to a guide page becomes its URL there, and one to anything else in the repository its GitHub URL on `main`; a relative link to a file that does not exist fails the site's build. An anchor is the heading's GitHub slug, which the site uses too. A new guide page needs a line in `site/src/data/guide-nav.ts`, or the site's build fails. A change to the guide reaches the website when it is next deployed (`site/README.md`, "When to deploy").
 - End every page with a **See also** section.
 
 ## Writing style

@@ -1,0 +1,33 @@
+---
+// Copyright 2025 Evan Bergstrom
+// SPDX-License-Identifier: Apache-2.0
+import Footer from '@soliscode/webkit/components/Footer.astro';
+import { GITHUB, HOMEPAGE, JAVADOC, LICENSE, url } from '../data/links';
+import { pitch, plain } from '../lib/readme';
+
+const columns = [
+  {
+    title: 'SolisCode Test',
+    links: [
+      { label: 'Overview', href: url() },
+      { label: 'Guide', href: url('guide/') },
+      { label: 'API reference', href: JAVADOC },
+    ],
+  },
+  {
+    title: 'SolisCode',
+    links: [
+      { label: 'Homepage', href: HOMEPAGE },
+      { label: 'Projects', href: `${HOMEPAGE}#projects` },
+    ],
+  },
+  {
+    title: 'Open source',
+    links: [
+      { label: 'GitHub', href: GITHUB },
+      { label: 'Apache License 2.0', href: LICENSE },
+    ],
+  },
+];
+---
+<Footer columns={columns} tagline={`SolisCode Test ${plain(pitch)}`} homeHref={HOMEPAGE} />

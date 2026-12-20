@@ -17,6 +17,7 @@ Built: the parent and its gates (#9; at 1.1.0, from Maven Central, #14, #57, #64
 | [`CLA.md`](CLA.md), [`CLA-SIGNATURES.md`](CLA-SIGNATURES.md), `NOTICE`, `.github/pull_request_template.md` | The parent's contributor licence agreement and who has signed it (the plugin's CLA check reads it before each merge), the copyright notice and the pull request template, #75, #83 |
 | [`scripts/publish-javadoc.sh`](scripts/publish-javadoc.sh), [`.github/workflows/pages.yml`](.github/workflows/pages.yml), [`scripts/pages-site.sh`](scripts/pages-site.sh) | The Javadoc on GitHub Pages, `https://soliscode.github.io/soliscode-test/` (#77, #82, #83): the script builds a release's Javadoc at its tag, stores it on the tag's GitHub release and starts the workflow, which runs `scripts/pages-site.sh` to unpack the newest stored versions into the site; it builds nothing and runs no gate. All three are the parent's, unchanged, at the revision in `docs/.doc-templates-version`, and change only through `soliscode:docs` when the pin moves (`build-and-test.md`, "The published Javadoc"; `maven-central.md`, section 6) |
 | [`scripts/release/`](scripts/release/), [`scripts/tests/`](scripts/tests/) | `release.sh` (a release, `MAJOR.MINOR.N` from the POM's `revision`), `deploy.sh` (its manual deploy to Maven Central, stopping at the Portal's validation), and their tests, `test-release.sh` and `test-deploy.sh` (#83, `maven-central.md`) |
+| [`site/`](site/README.md) | The website (#84), <https://soliscode.com/test>: a standalone Astro project, with the SolisCode web kit, that renders a landing page from `README.md` and `RELEASES.md` and the user guide from `docs/user-guide/` in place, at build time, deployed by hand to the Cloudflare Worker `soliscode-test-site` (routes `soliscode.com/test` and `soliscode.com/test/*`), after a release once Central has it. Outside the Maven build: no gate reads it, and its `node_modules`, `dist`, `.astro` and `.wrangler` are ignored (`build-and-test.md`, "The website") |
 | [`RELEASES.md`](RELEASES.md) | The version scheme, and each release's entry; `## Unreleased` collects what tasks change for users |
 | `src/main/java/com/soliscode/test/` | The library: `contract/`, `breakable/`, `methods/`, `provider/`, `assertions/`, `safety/`, `interfaces/`, `annotations/`, `util/` |
 | `src/test/java/com/soliscode/test/` | Its tests, among them `contract/coverage/ContractCoverageTest` (each contract passes against a JDK class and fails for each break) |
@@ -36,7 +37,7 @@ Built (#71; this project had its own copies of the skills, reviewers, review sta
 
 ## Build and test
 
-All commands run from the repository root. Detail and pitfalls are in [`build-and-test.md`](docs/design/reference/build-and-test.md); the `gates` skill says which to run. **Never run two Maven builds at once**: they share `target/` and the local Maven repository.
+All commands run from the repository root, but the website's, which run in `site/` (`site/README.md`). Detail and pitfalls are in [`build-and-test.md`](docs/design/reference/build-and-test.md); the `gates` skill says which to run. **Never run two Maven builds at once**: they share `target/` and the local Maven repository.
 
 Built (#9): Java 25, from the JDK on the `PATH`; Maven 3.9 or later. The enforcer refuses anything older. The parent, `com.soliscode:soliscode-parent:1.1.0` (#83; 0.1.19 from #82, 0.1.17 from #79, 0.1.14 from #73, 0.1.13 from #71, 0.1.12 until #71), comes from Maven Central.
 
@@ -109,7 +110,7 @@ The `LSP` tool, if a Java language server is installed, is reliable for one file
 - **A contract can fail.** Each is run against a correct JDK implementation, which must pass, and against a breakable with each of its breaks, which must fail (`ContractCoverageTest`); a break it does not check carries its reason there.
 - **Breakables keep the contract of the interface they implement** unless a break is set, and each break changes only what its description says.
 - **Concurrency tests are bounded in time** and have no `Thread.sleep`; they use `safety.ContentionCoordinator`.
-- **Nothing depends on a path or project outside this repository**: dependencies come from Maven Central, the parent and `soliscode-performance-api` (#69) among them, since 1.1.0 (#83).
+- **Nothing depends on a path or project outside this repository**: the library's dependencies come from Maven Central, the parent and `soliscode-performance-api` (#69) among them, since 1.1.0 (#83).
 
 ## Conventions
 

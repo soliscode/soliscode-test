@@ -35,6 +35,8 @@ Every dependency comes from Maven Central, the parent and `soliscode-performance
 
 The versions outside Maven are the Pages workflow's (#77, #83): in `.github/workflows/pages.yml`, its runner image `ubuntu-24.04` and the actions `actions/checkout`, `actions/upload-pages-artifact` and `actions/deploy-pages`, each pinned to a commit SHA with its tag in a comment. It is not part of the build, and the file is the parent's, copied unchanged, so they change with the parent's template set, never here alone (build-and-test.md, "The published Javadoc").
 
+The website's (#84) are npm packages, in `site/package.json` and its committed `package-lock.json`, outside the Maven build and its gates (the licence gate, the enforcer and the guard do not see them; build-and-test.md, "The website"): Astro (`astro`, 7.5.2), its remark Markdown pipeline (`@astrojs/markdown-remark`, 7.4.0, the version Astro 7.5.2 is built against; the guide's link and code-block plugins run on it) and `mermaid` (13.0.0), each pinned exactly; the SolisCode web kit (`@soliscode/webkit`), from GitHub at its tag, `github:soliscode/soliscode-webkit#v1.0.0`; and Wrangler (`^4.176.0`), the Cloudflare CLI that deploys it, as the Sunbeam site has it. None ships with the library. `npm ci` installs what the lockfile names; a version moves with `npm install <package>@<version>` in `site/` and a build and a look at the preview.
+
 ## Changing a version
 
 Versions change in soliscode-parent, not here:

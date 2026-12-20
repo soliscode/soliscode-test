@@ -4,6 +4,7 @@
 
 | Goal | Go to |
 |---|---|
+| Read these pages on the web | The website, [https://soliscode.com/test](https://soliscode.com/test), with the [user guide](https://soliscode.com/test/guide/) |
 | Try SolisCode Test for the first time | [Getting started](user-guide/getting-started/installation.md) |
 | Do a specific task | [How-to guides](user-guide/how-to/README.md) |
 | Look up a setting or an error | [Reference](user-guide/reference/configuration.md) |

@@ -15,7 +15,7 @@ When a document and the code disagree, the code says what exists. A change that 
 
 ## 2. What the system is
 
-Built. A Java library for testing implementations of JDK interfaces with JUnit 6. One Maven module, `com.soliscode:soliscode-test`, with `com.soliscode:soliscode-parent:1.1.0`, from Maven Central, as its parent (#9, #14, #57, #64, #69, #71, #73, #79, #82, #83); its packages are `com.soliscode.test.*` (#9). It provides:
+Built. A Java library for testing implementations of JDK interfaces with JUnit 6. One Maven module, `com.soliscode:soliscode-test`, with `com.soliscode:soliscode-parent:1.1.0`, from Maven Central, as its parent (#9, #14, #57, #64, #69, #71, #73, #79, #82, #83); its packages are `com.soliscode.test.*` (#9). Beside it, outside the Maven build, is its website, `site/` (#84, section 4.1). It provides:
 
 | Part | What |
 |------|------|
@@ -70,18 +70,20 @@ Built by #8 and #51: the `preventNulls` wrappers refuse `null` through their bul
 
 Built by #9: the `com.soliscode` coordinates and packages, the shared parent, JSpecify nullness in every package, ErrorProne and NullAway. Built by #13: breakables, contracts, providers and assertions typed with nullable elements, keys and values. Built by #10: Checkstyle passes on main and test code, every test method has a plain camelCase name and a `@DisplayName`, and the coverage check passes.
 
+Built by #84: the website, <https://soliscode.com/test>, in `site/`: a landing page read from `README.md` and `RELEASES.md`, and the user guide read in place from `docs/user-guide/`, at build time; an Astro project of its own, outside the Maven build and its gates, deployed by hand to a Cloudflare Worker (build-and-test.md, "The website"). The API reference stays the Javadoc on GitHub Pages.
+
 ### 4.2 Designed
 Nothing: every interface chosen under goal 2 (the user's decision, 2026-11-08, #29) has its contract, the last, `Stream`, since #50. A new interface is chosen by the user, with a task.
 
 ### 4.3 Not goals
 - A test runner or engine of its own: the contracts run on JUnit's.
 - Contracts for interfaces outside the JDK. A library that adds its own (soliscode-common, for example) builds them on this one's support interfaces.
-- A CI pipeline that builds or runs a gate: the gates run on the developer's machine (the user's decision, soliscode/soliscode-quant#6; the old pipeline was removed by #11). A deploy to Maven Central is no longer a non-goal (the user's decision 2 on #83): from 1.0.0 each release is deployed by hand from the maintainer's machine, running every gate first, and stops at the Central Portal's validation for the maintainer to Publish (`docs/design/reference/maven-central.md`). The published Javadoc builds nothing either (#77, #83): `scripts/publish-javadoc.sh` builds it on the publisher's machine and stores it on the release's GitHub release, and the Pages workflow only unpacks it into the site (build-and-test.md, "The published Javadoc").
+- A CI pipeline that builds or runs a gate: the gates run on the developer's machine (the user's decision, soliscode/soliscode-quant#6; the old pipeline was removed by #11). A deploy to Maven Central is no longer a non-goal (the user's decision 2 on #83): from 1.0.0 each release is deployed by hand from the maintainer's machine, running every gate first, and stops at the Central Portal's validation for the maintainer to Publish (`docs/design/reference/maven-central.md`). The published Javadoc builds nothing either (#77, #83): `scripts/publish-javadoc.sh` builds it on the publisher's machine and stores it on the release's GitHub release, and the Pages workflow only unpacks it into the site (build-and-test.md, "The published Javadoc"). The website (#84) is deployed by hand too, from the maintainer's machine.
 
 ## 5. Constraints
 
 - Java 25 and Maven 3.9 or later (Built, #9; the parent's enforcer refuses older).
-- Dependencies come from Maven Central only, the parent and the artifact released with it that the performance library uses, `soliscode-performance-api` (#69, the user's decision), among them since parent 1.1.0 (#83). Nothing depends on a path outside this repository or on another local project.
+- The library's dependencies come from Maven Central only, the parent and the artifact released with it that the performance library uses, `soliscode-performance-api` (#69, the user's decision), among them since parent 1.1.0 (#83). Nothing depends on a path outside this repository or on another local project. The website's npm dependencies (#84), in `site/package.json`, are not the library's: none ships with it, and dependency-management.md lists them.
 - JUnit, OpenTest4J and JSpecify, and, for the performance library, HdrHistogram and `soliscode-performance-api` (Built, #69), are at compile scope, because the library's main code is test code its users run. A user declares it at test scope.
 
 ## 6. Rules every change keeps

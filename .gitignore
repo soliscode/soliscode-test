@@ -34,6 +34,12 @@ tmp/
 **/generated-sources/
 **/generated-test-sources/
 
+# The website (site/, #84): its own npm project; its dependencies, build output and Astro and Wrangler state
+site/node_modules/
+site/dist/
+site/.astro/
+site/.wrangler/
+
 # OS
 Thumbs.db
 

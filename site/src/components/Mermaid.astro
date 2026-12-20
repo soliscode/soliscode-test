@@ -1,0 +1,56 @@
+---
+// Copyright 2025 Evan Bergstrom
+// SPDX-License-Identifier: Apache-2.0
+//
+// Draws the guide's Mermaid diagrams (div[data-mermaid], from src/lib/guide-code.mjs) in the browser. The colours are
+// the kit's tokens, read with getComputedStyle (Mermaid needs concrete colours, not var()), and each diagram is
+// drawn again when the theme toggle changes data-theme on <html>. Until it is drawn, or without JavaScript, the
+// diagram's source shows as text. Mermaid is loaded only on a page that has a diagram.
+---
+<script>
+  const blocks = [...document.querySelectorAll<HTMLElement>('[data-mermaid]')];
+  if (blocks.length > 0) {
+    const sources = blocks.map((block) => block.querySelector('.guide-mermaid__source')?.textContent ?? '');
+    const { default: mermaid } = await import('mermaid');
+    let drawing = 0;
+
+    const draw = async () => {
+      const run = ++drawing;
+      const css = getComputedStyle(document.documentElement);
+      const token = (name: string) => css.getPropertyValue(name).trim();
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: 'base',
+        fontFamily: token('--font-body'),
+        themeVariables: {
+          fontSize: '15px',
+          background: token('--color-bg'),
+          mainBkg: token('--color-surface'),
+          primaryColor: token('--color-surface'),
+          primaryTextColor: token('--color-text-primary'),
+          primaryBorderColor: token('--color-border-strong'),
+          secondaryColor: token('--color-highlight'),
+          tertiaryColor: token('--color-bg'),
+          lineColor: token('--color-text-secondary'),
+          textColor: token('--color-text-primary'),
+          edgeLabelBackground: token('--color-bg'),
+          nodeTextColor: token('--color-text-primary'),
+        },
+      });
+      for (const [i, block] of blocks.entries()) {
+        const { svg } = await mermaid.render(`guide-mermaid-${run}-${i}`, sources[i]);
+        if (run !== drawing) return; // a newer theme change started another drawing
+        block.innerHTML = svg;
+        block.classList.add('is-drawn');
+      }
+    };
+
+    // Watch before the first drawing, so a theme change during it is not missed; a newer drawing supersedes it.
+    new MutationObserver(() => void draw()).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    await draw();
+  }
+</script>
